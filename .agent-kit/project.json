@@ -1,0 +1,24 @@
+{
+  "kit_version": "0.1.1",
+  "project": "Study Lab",
+  "orchestrator": "orca",
+  "teams": [
+    "planning",
+    "dev"
+  ],
+  "default_mode": "delivery",
+  "archive": "",
+  "setup": {
+    "env_dirs": [],
+    "install": []
+  },
+  "design": {
+    "app_url": "",
+    "pages": []
+  },
+  "overrides": {
+    "roles": {}
+  },
+  "generatedFrom": "agent-kit.yaml",
+  "kit": "0.1.1"
+}
