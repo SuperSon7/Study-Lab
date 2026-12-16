@@ -19,10 +19,12 @@ setup:
   env_dirs: []
   install: []
 
-# 현재 로컬 앱과 캡처할 화면이 없다.
+# docs/design/drafts만 제공하는 로컬 정적 미리보기 (AGENTS.md 참고)
 design:
-  app_url: ""
-  pages: []
+  app_url: "http://127.0.0.1:8765"
+  pages:
+    - name: gallery
+      path: /index.html
 # 역할 배치를 이 프로젝트에서만 바꿀 때 (config/agents.yaml과 같은 형식)
 overrides:
   roles: {}

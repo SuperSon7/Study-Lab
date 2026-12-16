@@ -21,7 +21,15 @@ orca.yaml은 새 작업 공간에서 .agent-kit/scripts/worktree-setup.mjs를 �
 
 ## Design
 디자인 팀은 화면 스펙을 작성하고 PC·모바일 시안을 제작해 비교한다.
-현재 실행할 앱과 로컬 앱 주소가 없어 앱 화면 캡처는 생략한다.
+정적 시안은 `docs/design/drafts/index.html`을 브라우저에서 바로 열어 비교한다.
+갤러리 첫 화면을 캡처하려면 저장소 루트에서 다음 명령으로 시안 폴더만 제공한다.
+
+```sh
+python -m http.server 8765 --bind 127.0.0.1 --directory docs/design/drafts
+```
+
+다른 터미널에서 `node .agent-kit/scripts/capture.mjs --only gallery`를 실행한다.
+캡처 대상은 정적 갤러리이며 PC·모바일 시안은 갤러리의 뷰포트 버튼으로 전환한다.
 
 <!-- agent-kit:begin v0.1.1 — 이 블록은 agent-kit sync가 관리한다. 직접 고치지 말고 프로젝트 규칙은 블록 밖에 쓴다. -->
 ## Agent team (agent-kit)
