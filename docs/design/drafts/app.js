@@ -595,13 +595,15 @@
     state.draftsByAttempt[state.activeAttemptId][key] = val;
   }
 
-  function syncLiveInputsFromDom(scopeEl) {
-    var root = scopeEl || document;
-    root.querySelectorAll('[data-bind]').forEach(function (el) {
-      var key = el.getAttribute('data-bind');
-      if (key && typeof el.value === 'string') {
-        setDraft(key, el.value);
-      }
+  // Both frames show the active attempt. Only the edited field writes to its draft.
+  function updateDraft(source, composing) {
+    var key = source.getAttribute('data-bind');
+    setDraft(key, source.value);
+    if (composing || state.viewport !== 'both') return;
+
+    // Never rewrite the editor itself: doing so can reset its caret or interrupt IME.
+    document.querySelectorAll('.viewport-frame [data-bind="' + key + '"]').forEach(function (peer) {
+      if (peer !== source && peer.value !== source.value) peer.value = source.value;
     });
   }
 
@@ -1838,7 +1840,6 @@
   var selectedHintLevel = 'H2';
 
   function openOverlay(type, extra) {
-    syncLiveInputsFromDom();
     state.lastFocusedBeforeOverlay = document.activeElement;
     state.overlay = { type: type, extra: extra || {} };
     renderOverlay();
@@ -2292,14 +2293,12 @@
     }
 
     if (btn.hasAttribute('data-dir')) {
-      syncLiveInputsFromDom();
       state.dir = btn.getAttribute('data-dir');
       renderAll();
       return;
     }
 
     if (btn.hasAttribute('data-screen')) {
-      syncLiveInputsFromDom();
       state.screen = btn.getAttribute('data-screen');
       state.screenState = 'default';
       renderAll();
@@ -2307,7 +2306,6 @@
     }
 
     if (btn.hasAttribute('data-viewport')) {
-      syncLiveInputsFromDom();
       state.viewport = btn.getAttribute('data-viewport');
       renderAll();
       return;
@@ -2335,7 +2333,6 @@
     }
 
     if (btn.hasAttribute('data-nav-screen')) {
-      syncLiveInputsFromDom();
       state.screen = btn.getAttribute('data-nav-screen');
       state.screenState = 'default';
       renderAll();
@@ -2381,7 +2378,6 @@
     if (btn.hasAttribute('data-am-pane')) {
       var nextPane = btn.getAttribute('data-am-pane');
       if (state.aMobilePane === nextPane) return;
-      syncLiveInputsFromDom(btn.closest('.viewport-frame'));
       var amFrame = btn.closest('.viewport-frame');
       var amFrameId = amFrame ? amFrame.id : null;
       state.aMobilePane = nextPane;
@@ -2392,7 +2388,6 @@
     }
 
     if (btn.hasAttribute('data-toggle-am-tl')) {
-      syncLiveInputsFromDom(btn.closest('.viewport-frame'));
       state.aMobileTimelineOpen = !state.aMobileTimelineOpen;
       renderStage();
       return;
@@ -2403,7 +2398,6 @@
       if (state.bWsTab === tab) return;
       var bFrame = btn.closest('.viewport-frame');
       var bFrameId = bFrame ? bFrame.id : null;
-      syncLiveInputsFromDom(bFrame);
       state.bWsTab = tab;
       state.bUnread[tab] = 0;
       renderStage();
@@ -2415,7 +2409,6 @@
     if (btn.hasAttribute('data-toggle-cflow')) {
       var cFrame = btn.closest('.viewport-frame');
       var cFrameId = cFrame ? cFrame.id : null;
-      syncLiveInputsFromDom(cFrame);
       state.cFlowDir = state.cFlowDir === 'up' ? 'down' : 'up';
       renderStage();
       var scopeC = cFrameId ? document.getElementById(cFrameId) : document;
@@ -2431,7 +2424,6 @@
     if (btn.hasAttribute('data-c-beat')) {
       var cBeatFrame = btn.closest('.viewport-frame');
       var cBeatFrameId = cBeatFrame ? cBeatFrame.id : null;
-      syncLiveInputsFromDom(cBeatFrame);
       state.cSelectedBeatId = btn.getAttribute('data-c-beat');
       renderStage();
       var nextBeatBtn = (cBeatFrameId ? document.getElementById(cBeatFrameId) : document).querySelector('[data-c-beat="' + state.cSelectedBeatId + '"]');
@@ -2440,7 +2432,6 @@
     }
 
     if (btn.hasAttribute('data-tl-filter')) {
-      syncLiveInputsFromDom(btn.closest('.viewport-frame'));
       state.timelineFilter = btn.getAttribute('data-tl-filter');
       renderStage();
       return;
@@ -2573,7 +2564,7 @@
   document.addEventListener('input', function (e) {
     var el = e.target;
     if (el.hasAttribute('data-bind')) {
-      setDraft(el.getAttribute('data-bind'), el.value);
+      updateDraft(el, e.isComposing);
     } else if (el.hasAttribute('data-cmd-search')) {
       if (state.overlay && state.overlay.type === 'cmd-palette') {
         state.overlay.extra.query = el.value;
@@ -2586,6 +2577,10 @@
         }
       }
     }
+  });
+
+  document.addEventListener('compositionend', function (e) {
+    if (e.target.hasAttribute('data-bind')) updateDraft(e.target, false);
   });
 
   document.addEventListener('change', function (e) {
@@ -2605,7 +2600,6 @@
     e.preventDefault();
 
     if (act === 'mentor-submit') {
-      syncLiveInputsFromDom(form);
       var text = (getDraft('mentorDraft') || '').trim();
       if (!text) return;
       state.saveTime = '08:05';
@@ -2633,7 +2627,6 @@
       renderStage();
       showToast(state.screenState === 'offline' ? '오프라인 상태: 기기에 보관되었습니다.' : '답변이 자동 저장되었습니다.');
     } else if (act === 'memo-submit') {
-      syncLiveInputsFromDom(form);
       var memo = (getDraft('memoDraft') || '').trim();
       if (!memo) return;
       state.saveTime = '08:05';
@@ -2652,7 +2645,6 @@
       renderStage();
       showToast((state.memoAsHypothesis ? '가설' : '메모') + '가 타임라인에 자동 저장되었습니다.');
     } else if (act === 'term-submit') {
-      syncLiveInputsFromDom(form);
       var cmd = (getDraft('terminalDraft') || '').trim();
       if (!cmd) return;
       var firstWord = cmd.split(/\s+/)[0];
@@ -2706,6 +2698,7 @@
   });
 
   document.addEventListener('keydown', function (e) {
+    if (e.isComposing || e.keyCode === 229) return;
     if (e.key === 'Escape') {
       if (state.overlay) {
         e.preventDefault();
