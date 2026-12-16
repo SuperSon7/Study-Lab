@@ -142,7 +142,8 @@
           evidenceType: '독립 수행',
           hint: 'H0',
           evidenceLabel: '07:53 경보·증상 요약 답변',
-          targetId: 'tl-1',
+          attemptId: 'EX-01-att-1',
+          eventId: 'a1-e1',
           weak: false
         },
         {
@@ -152,7 +153,8 @@
           evidenceType: '독립 수행',
           hint: 'H0',
           evidenceLabel: '07:53 가설 "로그 파일이 디스크를 채우고 있다"',
-          targetId: 'tl-1',
+          attemptId: 'EX-01-att-1',
+          eventId: 'a1-e1',
           weak: false
         },
         {
@@ -162,7 +164,8 @@
           evidenceType: '도움 받음 · H2',
           hint: 'H2',
           evidenceLabel: '08:01 힌트 H2 카드 · du -sh /var/log/*',
-          targetId: 'tl-5',
+          attemptId: 'EX-01-att-1',
+          eventId: 'a1-e5',
           weak: false
         },
         {
@@ -172,7 +175,8 @@
           evidenceType: '독립 시도 · 재구성 못 함',
           hint: 'H0',
           evidenceLabel: '07:56 예상 관측 답변 (반증 조건 누락)',
-          targetId: 'tl-2',
+          attemptId: 'EX-01-att-1',
+          eventId: 'a1-e2',
           weak: true,
           reviewTask: '반증 관측 설계: 가설이 틀렸을 때 보일 관측 2가지 쓰기'
         },
@@ -183,7 +187,8 @@
           evidenceType: '도움 받음 · H3',
           hint: 'H3',
           evidenceLabel: '08:00 명령 기록 · H3 힌트 근거',
-          targetId: 'tl-4',
+          attemptId: 'EX-01-att-1',
+          eventId: 'a1-e4',
           weak: false
         },
         {
@@ -193,7 +198,8 @@
           evidenceType: '근거 없음',
           hint: null,
           evidenceLabel: '이 개념의 근거가 기록되지 않았습니다',
-          targetId: null,
+          attemptId: 'EX-01-att-1',
+          eventId: null,
           weak: false
         }
       ],
@@ -211,6 +217,67 @@
         status: '대기',
         note: '일정 추천의 복습 후보 (날짜 자동 배정은 후속 범위)'
       }
+    },
+    attempt1Archive: {
+      attemptId: 'EX-01-att-1',
+      label: 'EX-01 · 시도 1 (12/15 07:51–08:28 · 최종 평가 완료)',
+      events: [
+        {
+          id: 'a1-e1',
+          time: '07:53',
+          lane: 'mentor',
+          kind: 'hypothesis',
+          speaker: '연습생 · 증상 파악 / 가설 수립 (L2 · 독립 수행)',
+          label: '증상 요약 및 가설',
+          text: '경보(/var 92% · 웹 응답 지연)를 요약하고 "로그 파일이 디스크를 채우고 있다"는 가설을 독립으로 수립함.'
+        },
+        {
+          id: 'a1-e2',
+          time: '07:56',
+          lane: 'mentor',
+          kind: 'obs',
+          speaker: '연습생 · 반증 관측 설계 (L0 · 복습 과제 근거)',
+          label: '예상 관측 답변 (반증 조건 누락)',
+          text: '"로그 디렉터리 용량이 크다"는 예상 관측만 제출했고, 가설이 틀렸을 때 나타날 반증 관측 조건을 재구성하지 못함.'
+        },
+        {
+          id: 'a1-e3',
+          time: '07:58',
+          lane: 'terminal',
+          kind: 'command',
+          speaker: 'ex01-web-1$ df -h /var',
+          label: '가상 터미널 · 읽기 전용 관측',
+          output: 'Filesystem  Size  Used Avail Use% Mounted on\n/dev/vdb1    40G   37G  3.0G  92% /var'
+        },
+        {
+          id: 'a1-e4',
+          time: '08:00',
+          lane: 'terminal',
+          kind: 'command',
+          speaker: 'ex01-web-1$ du -sh /var/log/*',
+          label: '안전한 복구 (L1 · 도움 받음 H3 근거)',
+          output: '18G   /var/log/app.log\n1.2G  /var/log/syslog',
+          note: '시도 1 복구 단계에서 H3 명령 힌트와 함께 기록된 근거(진행 중 시도 2 기록과 분리됨).'
+        },
+        {
+          id: 'a1-e5',
+          time: '08:01',
+          lane: 'mentor',
+          kind: 'hint',
+          speaker: '힌트 H2 · 관측 대상 (관측 대상 선택 L1 근거)',
+          label: '힌트 사용 기록',
+          text: '힌트 H2 기록됨(독립 해결 제외 · 관측 대상 선택 L1 이하): 로그 크기 외의 점유 원인을 함께 점검하도록 안내.'
+        },
+        {
+          id: 'a1-e6',
+          time: '08:28',
+          lane: 'mentor',
+          kind: 'checkpoint',
+          speaker: '평가 완료 기록 (읽기 전용)',
+          label: '시도 1 최종 평가 확정',
+          text: '최고 힌트 H3 · 독립 해결 아님 · 검증 개념 근거 없음(미평가). 이전 시도 기록은 수정할 수 없습니다.'
+        }
+      ]
     }
   };
 
@@ -234,12 +301,19 @@
     saveTime: '08:04',
     elapsed: '12:40 / 25:00',
     highestHint: 'H2',
-    mentorDraft: '',
-    terminalDraft: '',
-    memoDraft: '',
+    activeAttemptId: 'EX-01-att-2',
+    draftsByAttempt: {
+      'EX-01-att-2': {
+        mentorDraft: '',
+        terminalDraft: '',
+        memoDraft: ''
+      }
+    },
     memoAsHypothesis: false,
     highlightedTargetId: null,
     lastFocusedBeforeOverlay: null,
+    lastReturnConceptId: null,
+    lastReturnFrameId: null,
     overlay: null,
     mentorMessages: [
       {
@@ -509,12 +583,35 @@
     );
   }
 
+  function getDraft(key) {
+    var bucket = state.draftsByAttempt[state.activeAttemptId];
+    return bucket ? (bucket[key] || '') : '';
+  }
+
+  function setDraft(key, val) {
+    if (!state.draftsByAttempt[state.activeAttemptId]) {
+      state.draftsByAttempt[state.activeAttemptId] = { mentorDraft: '', terminalDraft: '', memoDraft: '' };
+    }
+    state.draftsByAttempt[state.activeAttemptId][key] = val;
+  }
+
+  function syncLiveInputsFromDom(scopeEl) {
+    var root = scopeEl || document;
+    root.querySelectorAll('[data-bind]').forEach(function (el) {
+      var key = el.getAttribute('data-bind');
+      if (key && typeof el.value === 'string') {
+        setDraft(key, el.value);
+      }
+    });
+  }
+
   function renderMentorComposerHtml() {
     var isOffline = state.screenState === 'offline';
     return (
       '<form class="composer" data-action="mentor-submit">' +
-      '<label for="mentor-input-' + state.dir + '" style="font-size:12px;font-weight:700;color:var(--text-secondary);">멘토 질문에 답하기 (Enter 제출 · Shift+Enter 줄바꿈)</label>' +
-      '<textarea id="mentor-input-' + state.dir + '" class="composer-input" rows="2" placeholder="가설이 틀렸을 때 보일 반증 관측을 적어 보세요…" data-bind="mentorDraft">' + esc(state.mentorDraft) + '</textarea>' +
+      '<label style="font-size:12px;font-weight:700;color:var(--text-secondary);">멘토 질문에 답하기 (Enter 제출 · Shift+Enter 줄바꿈)' +
+      '<textarea class="composer-input" style="margin-top:6px;font-weight:400;" rows="2" placeholder="가설이 틀렸을 때 보일 반증 관측을 적어 보세요…" data-bind="mentorDraft">' + esc(getDraft('mentorDraft')) + '</textarea>' +
+      '</label>' +
       '<div class="composer-actions">' +
       '<button type="button" class="btn btn-sm" data-open-overlay="hint" aria-label="힌트 요청, 현재 단계 반증 관측">' + ICONS.hint + '<span>힌트 요청</span></button>' +
       '<button type="submit" class="btn btn-sm btn-primary">' + (isOffline ? '기기에 보관' : '답 제출') + '</button>' +
@@ -551,7 +648,7 @@
       '</div>' +
       '<form class="term-input-row" data-action="term-submit">' +
       '<span class="term-prompt" aria-hidden="true">ex01-web-1$</span>' +
-      '<input type="text" class="term-input" aria-label="가상 터미널 명령 입력" placeholder="예: ls /var/log 또는 systemctl restart app" value="' + esc(state.terminalDraft) + '" data-bind="terminalDraft">' +
+      '<input type="text" class="term-input" aria-label="가상 터미널 명령 입력" placeholder="예: ls /var/log 또는 systemctl restart app" value="' + esc(getDraft('terminalDraft')) + '" data-bind="terminalDraft">' +
       '<button type="submit" class="btn btn-sm">실행</button>' +
       '</form>' +
       '</section>'
@@ -592,7 +689,7 @@
     return (
       '<form class="memo-form" data-action="memo-submit">' +
       '<div class="memo-row">' +
-      '<input type="text" class="memo-input" aria-label="짧은 메모 입력" placeholder="관측 메모를 남기면 자동 저장됩니다" value="' + esc(state.memoDraft) + '" data-bind="memoDraft">' +
+      '<input type="text" class="memo-input" aria-label="짧은 메모 입력" placeholder="관측 메모를 남기면 자동 저장됩니다" value="' + esc(getDraft('memoDraft')) + '" data-bind="memoDraft">' +
       '<button type="submit" class="btn btn-sm">추가</button>' +
       '</div>' +
       '<label class="memo-check">' +
@@ -1003,13 +1100,13 @@
       '<tbody>' +
       ev.concepts.map(function (c) {
         return (
-          '<tr>' +
+          '<tr data-concept-row="' + esc(c.id) + '">' +
           '<td><strong>' + esc(c.name) + '</strong></td>' +
           '<td>' + levelBadgeHtml(c.level) + '</td>' +
           '<td style="font-size:13px;">' + esc(c.evidenceType) + '</td>' +
           '<td style="font-size:13px;">' +
-          (c.targetId
-            ? '<button type="button" class="btn btn-sm btn-ghost" style="padding:2px 4px;white-space:normal;text-align:left;" data-eval-jump="' + esc(c.targetId) + '">' + esc(c.evidenceLabel) + '</button>'
+          (c.eventId
+            ? '<button type="button" class="btn btn-sm btn-ghost" style="padding:2px 4px;white-space:normal;text-align:left;" data-eval-event="' + esc(c.eventId) + '" data-eval-concept="' + esc(c.id) + '" data-eval-attempt="' + esc(c.attemptId) + '">' + esc(c.evidenceLabel) + '</button>'
             : '<span style="color:var(--text-secondary);">' + esc(c.evidenceLabel) + '</span>') +
           '</td>' +
           '<td>' +
@@ -1338,15 +1435,20 @@
       ev.concepts.map(function (c) {
         var cls = 'b-concept-stop' + (c.weak ? ' is-weak' : '') + (c.level === '미평가' ? ' is-unassessed' : '');
         return (
-          '<div class="' + cls + '">' +
+          '<div class="' + cls + '" data-concept-row="' + esc(c.id) + '">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:4px;">' +
           levelBadgeHtml(c.level) +
           '</div>' +
           '<strong style="font-size:14px;">' + esc(c.name) + '</strong>' +
           '<span style="font-size:12px;color:var(--text-secondary);">' + esc(c.evidenceType) + '</span>' +
+          '<div class="b-concept-actions">' +
+          (c.eventId
+            ? '<button type="button" class="btn btn-sm btn-ghost" style="padding:2px 0;justify-content:flex-start;" data-eval-event="' + esc(c.eventId) + '" data-eval-concept="' + esc(c.id) + '" data-eval-attempt="' + esc(c.attemptId) + '" aria-label="' + esc(c.name + ' 시도 1 근거 이동') + '">근거 이동</button>'
+            : '<span style="font-size:12px;color:var(--text-secondary);">이 개념의 근거가 기록되지 않았습니다</span>') +
           (c.weak
-            ? '<button type="button" class="btn btn-sm" style="border-color:#3CD07E;color:#3CD07E;margin-top:4px;" data-open-overlay="review-preview">복습 환승</button>'
-            : (c.targetId ? '<button type="button" class="btn btn-sm btn-ghost" style="padding:2px 0;justify-content:flex-start;" data-eval-jump="' + esc(c.targetId) + '">근거 이동</button>' : '<span style="font-size:12px;color:var(--text-secondary);">이 개념의 근거가 기록되지 않았습니다</span>')) +
+            ? '<button type="button" class="btn btn-sm" style="border-color:#3CD07E;color:#3CD07E;" data-open-overlay="review-preview">복습 환승</button>'
+            : '') +
+          '</div>' +
           '</div>'
         );
       }).join('') +
@@ -1556,7 +1658,7 @@
       '</div>' +
       '<div style="font-size:12px;color:var(--text-secondary);">“세운 가설이 틀렸다면 어떤 관측 결과가 나와야 할까요?”</div>' +
       '<div style="display:flex;gap:6px;">' +
-      '<input type="text" class="memo-input" aria-label="멘토 답 입력" placeholder="반증 관측 답변 입력" value="' + esc(state.mentorDraft) + '" data-bind="mentorDraft">' +
+      '<input type="text" class="memo-input" aria-label="멘토 답 입력" placeholder="반증 관측 답변 입력" value="' + esc(getDraft('mentorDraft')) + '" data-bind="mentorDraft">' +
       '<button type="submit" class="btn btn-sm btn-primary">제출</button>' +
       '</div>' +
       '</form>' +
@@ -1567,7 +1669,7 @@
       '</div>' +
       '<div style="font-size:12px;color:var(--text-secondary);">상태 변경 명령 실행 전 영향 확인 대화상자 표시</div>' +
       '<div style="display:flex;gap:6px;">' +
-      '<input type="text" class="term-input" style="color:#111111;" aria-label="가상 터미널 명령 입력" placeholder="ex01-web-1$ ls /var/log" value="' + esc(state.terminalDraft) + '" data-bind="terminalDraft">' +
+      '<input type="text" class="term-input" style="color:#111111;" aria-label="가상 터미널 명령 입력" placeholder="ex01-web-1$ ls /var/log" value="' + esc(getDraft('terminalDraft')) + '" data-bind="terminalDraft">' +
       '<button type="submit" class="btn btn-sm">실행</button>' +
       '</div>' +
       '</form>' +
@@ -1710,13 +1812,13 @@
       ev.concepts.map(function (c) {
         var sw = c.level === '미평가' ? 'c-swatch-dot' : (c.hint && c.hint !== 'H0' ? 'c-swatch-hatch' : 'c-swatch-solid');
         return (
-          '<tr>' +
+          '<tr data-concept-row="' + esc(c.id) + '">' +
           '<td><strong>' + esc(c.name) + '</strong></td>' +
           '<td>' + levelBadgeHtml(c.level) + '</td>' +
           '<td><span class="c-swatch ' + sw + '"></span> ' + esc(c.evidenceType) + '</td>' +
           '<td>' +
-          (c.targetId
-            ? '<button type="button" class="btn btn-sm btn-ghost" style="padding:2px 0;white-space:normal;text-align:left;" data-eval-jump="' + esc(c.targetId) + '">' + esc(c.evidenceLabel) + '</button>'
+          (c.eventId
+            ? '<button type="button" class="btn btn-sm btn-ghost" style="padding:2px 0;white-space:normal;text-align:left;" data-eval-event="' + esc(c.eventId) + '" data-eval-concept="' + esc(c.id) + '" data-eval-attempt="' + esc(c.attemptId) + '">' + esc(c.evidenceLabel) + '</button>'
             : '<span>' + esc(c.evidenceLabel) + '</span>') +
           '</td>' +
           '<td>' + (c.weak ? '<button type="button" class="btn btn-sm btn-primary" data-open-overlay="review-preview">복습 과제 열기</button>' : '—') + '</td>' +
@@ -1736,19 +1838,48 @@
   var selectedHintLevel = 'H2';
 
   function openOverlay(type, extra) {
+    syncLiveInputsFromDom();
     state.lastFocusedBeforeOverlay = document.activeElement;
     state.overlay = { type: type, extra: extra || {} };
     renderOverlay();
   }
 
   function closeOverlay() {
+    var prevOverlay = state.overlay;
     state.overlay = null;
     var root = document.getElementById('overlay-root');
     root.hidden = true;
     root.innerHTML = '';
-    if (state.lastFocusedBeforeOverlay && typeof state.lastFocusedBeforeOverlay.focus === 'function') {
-      state.lastFocusedBeforeOverlay.focus();
+
+    var returnBtn = state.lastFocusedBeforeOverlay;
+    if (returnBtn && document.body.contains(returnBtn) && typeof returnBtn.focus === 'function') {
+      if (typeof returnBtn.scrollIntoView === 'function') {
+        returnBtn.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+      }
+      returnBtn.focus();
+    } else if (state.lastReturnConceptId) {
+      var frameRoot = state.lastReturnFrameId ? document.getElementById(state.lastReturnFrameId) : document;
+      var fallback = (frameRoot || document).querySelector('[data-eval-concept="' + state.lastReturnConceptId + '"]');
+      if (fallback) {
+        if (typeof fallback.scrollIntoView === 'function') {
+          fallback.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+        }
+        fallback.focus();
+      }
     }
+
+    if (prevOverlay && prevOverlay.type === 'evidence-readonly' && prevOverlay.extra && prevOverlay.extra.conceptId) {
+      var scope = state.lastReturnFrameId ? document.getElementById(state.lastReturnFrameId) : document;
+      var row = (scope || document).querySelector('[data-concept-row="' + prevOverlay.extra.conceptId + '"]');
+      if (row) {
+        row.classList.add('eval-concept-highlight');
+        setTimeout(function () {
+          row.classList.remove('eval-concept-highlight');
+        }, 1600);
+      }
+    }
+    state.lastReturnConceptId = null;
+    state.lastReturnFrameId = null;
   }
 
   function renderOverlay() {
@@ -1923,6 +2054,53 @@
         '</div>' +
         '</div>'
       );
+    } else if (t === 'evidence-readonly') {
+      var archive = DATA.attempt1Archive;
+      var focusEventId = state.overlay.extra.eventId || 'a1-e1';
+      var concept = DATA.evaluation.concepts.find(function (c) { return c.id === state.overlay.extra.conceptId; });
+      html = (
+        '<div class="dialog-box dialog-box-wide ' + themeClass + '" role="dialog" aria-modal="true" aria-labelledby="dlg-title" data-readonly-attempt="' + esc(archive.attemptId) + '">' +
+        '<div class="dialog-head"><div>' +
+        '<div class="ro-badge-row">' +
+        '<span class="badge badge-new">읽기 전용 기록</span>' +
+        '<span class="badge badge-assessed">' + esc(archive.attemptId) + ' · 시도 1</span>' +
+        (concept ? levelBadgeHtml(concept.level) : '') +
+        '</div>' +
+        '<h2 id="dlg-title" class="dialog-title">' + esc(concept ? concept.name + ' 근거 — ' : '') + '시도 1 타임라인 (읽기 전용)</h2>' +
+        '<p class="dialog-sub">' + esc(archive.label) + ' · 진행 중인 시도 2의 기록과 입력 초안은 분리되어 유지됩니다.</p>' +
+        '</div></div>' +
+        '<div class="notice-banner" style="font-size:12px;">' +
+        '<span>이전 시도(시도 1) 기록은 읽기 전용이며 수정·입력 기능이 없습니다. 닫으면 원래 평가 개념 행으로 초점이 복원됩니다.</span>' +
+        '</div>' +
+        '<ol class="ro-timeline" aria-label="EX-01 시도 1 읽기 전용 사건 타임라인">' +
+        archive.events.map(function (evItem) {
+          var isTarget = evItem.id === focusEventId;
+          var cls = 'ro-event' +
+            (evItem.lane === 'terminal' ? ' is-term' : '') +
+            (evItem.kind === 'hint' ? ' is-hint' : '') +
+            (isTarget ? ' is-target' : '');
+          return (
+            '<li class="' + cls + '" data-ro-event-id="' + esc(evItem.id) + '"' +
+            (isTarget ? ' tabindex="-1" aria-current="true" data-initial-focus="true"' : '') + '>' +
+            '<div class="ro-event-head">' +
+            '<strong>' + esc(evItem.speaker) + '</strong>' +
+            '<span>' +
+            (isTarget ? '<span class="badge badge-in-progress" style="margin-right:6px;">평가 근거 지점</span>' : '') +
+            '<span class="mono">' + esc(evItem.time) + ' · ' + esc(evItem.label) + '</span>' +
+            '</span>' +
+            '</div>' +
+            (evItem.lane === 'terminal'
+              ? '<pre class="term-output">' + esc(evItem.output) + '</pre>' + (evItem.note ? '<div class="ro-event-note">' + esc(evItem.note) + '</div>' : '')
+              : '<p class="ro-event-text">' + esc(evItem.text) + '</p>') +
+            '</li>'
+          );
+        }).join('') +
+        '</ol>' +
+        '<div class="dialog-actions">' +
+        '<button type="button" class="btn btn-primary" data-close-overlay="true">평가 결과로 돌아가기 (Esc)</button>' +
+        '</div>' +
+        '</div>'
+      );
     } else if (t === 'cmd-palette') {
       var q = (state.overlay.extra.query || '').toLowerCase();
       var items = [
@@ -1956,7 +2134,12 @@
     root.hidden = false;
 
     var initFocus = root.querySelector('[data-initial-focus="true"]');
-    if (initFocus) initFocus.focus();
+    if (initFocus) {
+      initFocus.focus();
+      if (t === 'evidence-readonly' && typeof initFocus.scrollIntoView === 'function') {
+        initFocus.scrollIntoView({ behavior: 'auto', block: 'center' });
+      }
+    }
   }
 
   /* ========================================================================
@@ -2109,12 +2292,14 @@
     }
 
     if (btn.hasAttribute('data-dir')) {
+      syncLiveInputsFromDom();
       state.dir = btn.getAttribute('data-dir');
       renderAll();
       return;
     }
 
     if (btn.hasAttribute('data-screen')) {
+      syncLiveInputsFromDom();
       state.screen = btn.getAttribute('data-screen');
       state.screenState = 'default';
       renderAll();
@@ -2122,6 +2307,7 @@
     }
 
     if (btn.hasAttribute('data-viewport')) {
+      syncLiveInputsFromDom();
       state.viewport = btn.getAttribute('data-viewport');
       renderAll();
       return;
@@ -2149,6 +2335,7 @@
     }
 
     if (btn.hasAttribute('data-nav-screen')) {
+      syncLiveInputsFromDom();
       state.screen = btn.getAttribute('data-nav-screen');
       state.screenState = 'default';
       renderAll();
@@ -2192,12 +2379,20 @@
     }
 
     if (btn.hasAttribute('data-am-pane')) {
-      state.aMobilePane = btn.getAttribute('data-am-pane');
+      var nextPane = btn.getAttribute('data-am-pane');
+      if (state.aMobilePane === nextPane) return;
+      syncLiveInputsFromDom(btn.closest('.viewport-frame'));
+      var amFrame = btn.closest('.viewport-frame');
+      var amFrameId = amFrame ? amFrame.id : null;
+      state.aMobilePane = nextPane;
       renderStage();
+      var nextAmBtn = (amFrameId ? document.getElementById(amFrameId) : document).querySelector('[data-am-pane="' + nextPane + '"]');
+      if (nextAmBtn) nextAmBtn.focus();
       return;
     }
 
     if (btn.hasAttribute('data-toggle-am-tl')) {
+      syncLiveInputsFromDom(btn.closest('.viewport-frame'));
       state.aMobileTimelineOpen = !state.aMobileTimelineOpen;
       renderStage();
       return;
@@ -2205,25 +2400,47 @@
 
     if (btn.hasAttribute('data-b-tab')) {
       var tab = btn.getAttribute('data-b-tab');
+      if (state.bWsTab === tab) return;
+      var bFrame = btn.closest('.viewport-frame');
+      var bFrameId = bFrame ? bFrame.id : null;
+      syncLiveInputsFromDom(bFrame);
       state.bWsTab = tab;
       state.bUnread[tab] = 0;
       renderStage();
+      var activeBTab = (bFrameId ? document.getElementById(bFrameId) : document).querySelector('[role="tab"][data-b-tab="' + tab + '"]');
+      if (activeBTab) activeBTab.focus();
       return;
     }
 
     if (btn.hasAttribute('data-toggle-cflow')) {
+      var cFrame = btn.closest('.viewport-frame');
+      var cFrameId = cFrame ? cFrame.id : null;
+      syncLiveInputsFromDom(cFrame);
       state.cFlowDir = state.cFlowDir === 'up' ? 'down' : 'up';
       renderStage();
+      var scopeC = cFrameId ? document.getElementById(cFrameId) : document;
+      var selectedBeatBtn = scopeC ? scopeC.querySelector('[data-c-beat="' + state.cSelectedBeatId + '"]') : null;
+      if (selectedBeatBtn && typeof selectedBeatBtn.scrollIntoView === 'function') {
+        selectedBeatBtn.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+      }
+      var flowBtn = scopeC ? scopeC.querySelector('[data-toggle-cflow="true"]') : null;
+      if (flowBtn) flowBtn.focus();
       return;
     }
 
     if (btn.hasAttribute('data-c-beat')) {
+      var cBeatFrame = btn.closest('.viewport-frame');
+      var cBeatFrameId = cBeatFrame ? cBeatFrame.id : null;
+      syncLiveInputsFromDom(cBeatFrame);
       state.cSelectedBeatId = btn.getAttribute('data-c-beat');
       renderStage();
+      var nextBeatBtn = (cBeatFrameId ? document.getElementById(cBeatFrameId) : document).querySelector('[data-c-beat="' + state.cSelectedBeatId + '"]');
+      if (nextBeatBtn) nextBeatBtn.focus();
       return;
     }
 
     if (btn.hasAttribute('data-tl-filter')) {
+      syncLiveInputsFromDom(btn.closest('.viewport-frame'));
       state.timelineFilter = btn.getAttribute('data-tl-filter');
       renderStage();
       return;
@@ -2234,19 +2451,13 @@
       return;
     }
 
-    if (btn.hasAttribute('data-eval-jump')) {
-      var tlId = btn.getAttribute('data-eval-jump');
-      var item = state.timeline.find(function (x) { return x.id === tlId; });
-      state.screen = 'workspace';
-      state.screenState = 'default';
-      if (state.dir === 'c' && item) {
-        state.cSelectedBeatId = item.id;
-      }
-      renderAll();
-      if (item) {
-        jumpToTarget(item.targetId, item.lane);
-        showToast('근거 위치(' + item.time + ' ' + item.label + ')로 이동했습니다.');
-      }
+    if (btn.hasAttribute('data-eval-event')) {
+      var evId = btn.getAttribute('data-eval-event');
+      var conceptId = btn.getAttribute('data-eval-concept');
+      var evFrame = btn.closest('.viewport-frame');
+      state.lastReturnConceptId = conceptId;
+      state.lastReturnFrameId = evFrame ? evFrame.id : null;
+      openOverlay('evidence-readonly', { eventId: evId, conceptId: conceptId });
       return;
     }
 
@@ -2318,7 +2529,7 @@
           lane: 'terminal',
           targetId: tid
         });
-        state.terminalDraft = '';
+        setDraft('terminalDraft', '');
         state.cSelectedBeatId = tlid;
         closeOverlay();
         renderStage();
@@ -2362,7 +2573,7 @@
   document.addEventListener('input', function (e) {
     var el = e.target;
     if (el.hasAttribute('data-bind')) {
-      state[el.getAttribute('data-bind')] = el.value;
+      setDraft(el.getAttribute('data-bind'), el.value);
     } else if (el.hasAttribute('data-cmd-search')) {
       if (state.overlay && state.overlay.type === 'cmd-palette') {
         state.overlay.extra.query = el.value;
@@ -2394,7 +2605,8 @@
     e.preventDefault();
 
     if (act === 'mentor-submit') {
-      var text = (state.mentorDraft || '').trim();
+      syncLiveInputsFromDom(form);
+      var text = (getDraft('mentorDraft') || '').trim();
       if (!text) return;
       state.saveTime = '08:05';
       var mid = 'm-' + (state.mentorMessages.length + 1);
@@ -2416,12 +2628,13 @@
         lane: 'mentor',
         targetId: mid
       });
-      state.mentorDraft = '';
+      setDraft('mentorDraft', '');
       state.cSelectedBeatId = tlid;
       renderStage();
       showToast(state.screenState === 'offline' ? '오프라인 상태: 기기에 보관되었습니다.' : '답변이 자동 저장되었습니다.');
     } else if (act === 'memo-submit') {
-      var memo = (state.memoDraft || '').trim();
+      syncLiveInputsFromDom(form);
+      var memo = (getDraft('memoDraft') || '').trim();
       if (!memo) return;
       state.saveTime = '08:05';
       var newTl = 'tl-' + (state.timeline.length + 1);
@@ -2434,12 +2647,13 @@
         lane: 'mentor',
         targetId: 'm-4'
       });
-      state.memoDraft = '';
+      setDraft('memoDraft', '');
       state.cSelectedBeatId = newTl;
       renderStage();
       showToast((state.memoAsHypothesis ? '가설' : '메모') + '가 타임라인에 자동 저장되었습니다.');
     } else if (act === 'term-submit') {
-      var cmd = (state.terminalDraft || '').trim();
+      syncLiveInputsFromDom(form);
+      var cmd = (getDraft('terminalDraft') || '').trim();
       if (!cmd) return;
       var firstWord = cmd.split(/\s+/)[0];
       var stateChanging = /^(systemctl|rm|truncate|kill|chmod|chown)$/.test(firstWord);
@@ -2482,7 +2696,7 @@
         lane: 'terminal',
         targetId: tid
       });
-      state.terminalDraft = '';
+      setDraft('terminalDraft', '');
       state.cSelectedBeatId = tlid2;
       if (state.dir === 'b' && state.bWsTab !== 'terminal') {
         state.bUnread.terminal += 1;
