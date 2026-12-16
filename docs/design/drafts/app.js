@@ -287,7 +287,7 @@
   var state = {
     dir: 'a',
     screen: 'home',
-    viewport: 'pc',
+    viewport: window.matchMedia('(max-width: 760px)').matches ? 'mobile' : 'pc',
     screenState: 'default',
     labFilter: 'all',
     labViewA: 'table',
@@ -2197,7 +2197,6 @@
         '<div class="frame-shell">' +
         '<div class="frame-caption" style="width:360px;">' +
         '<span><strong>모바일 360px</strong> — ' + esc(titlePrefix) + '</span>' +
-        '<span>가로 넘침 없음</span>' +
         '</div>' +
         '<div class="viewport-frame viewport-mobile" id="viewport-mobile-frame">' +
         renderProtoFor(true) +
@@ -2734,5 +2733,11 @@
 
   window.addEventListener('resize', fitPcViewport);
 
+  var galleryBar = document.querySelector('.gallery-bar');
+  var options = galleryBar.querySelector('.gallery-options');
+  options.addEventListener('click', function () {
+    options.setAttribute('aria-expanded', String(galleryBar.classList.toggle('show-options')));
+  });
+  galleryBar.hidden = false;
   renderAll();
 })();

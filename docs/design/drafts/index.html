@@ -9,7 +9,7 @@
 <body>
   <a href="#stage-main" class="skip-link">시안 미리보기로 건너뛰기</a>
 
-  <header class="gallery-bar" aria-label="시안 갤러리 제어">
+  <header class="gallery-bar" aria-label="시안 갤러리 제어" hidden>
     <div class="gallery-bar-inner">
       <div class="gallery-brand">
         <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
@@ -17,14 +17,15 @@
           <path d="M7.5 3.5v13M2.5 8h15"/>
         </svg>
         <h1 class="gallery-title">DevOps Gym (가칭) UI 시안 갤러리</h1>
-        <span class="gallery-meta-badge">Issue #5 · 가상 예시 · 오프라인</span>
+        <span class="gallery-meta-badge">가상 예시</span>
       </div>
 
       <nav class="gallery-quick-links" aria-label="갤러리 섹션 이동">
-        <a href="#stage-main" class="gallery-anchor">시안 보기</a>
+        <a href="https://github.com/SuperSon7/Study-Lab/blob/SuperSon7/issue-5-design/docs/design/drafts/mobile.md" class="gallery-anchor">이미지 12장</a>
         <a href="#comparison-section" class="gallery-anchor">비교표</a>
         <a href="#recommendation-section" class="gallery-anchor">추천안</a>
       </nav>
+      <button type="button" class="gallery-options" aria-expanded="false" aria-controls="gallery-extra direction-brief">보기 설정</button>
     </div>
 
     <div class="gallery-controls-wrap">
@@ -48,6 +49,8 @@
           </div>
         </div>
 
+      </div>
+      <div class="gallery-controls" id="gallery-extra">
         <div class="control-group" role="group" aria-label="뷰포트 전환">
           <span class="control-label">뷰포트</span>
           <div class="segmented" role="tablist" aria-label="뷰포트 크기">
@@ -70,7 +73,12 @@
   <main id="stage-main" class="gallery-main">
     <section class="stage-section" aria-label="선택된 시안 미리보기">
       <div class="stage-viewport-host" id="stage-viewport-host">
-        <!-- Rendered dynamically by app.js for PC 1440 and/or Mobile 360 -->
+        <div class="gallery-fallback">
+          <h1>모바일 시안 미리보기</h1>
+          <p>화면을 전환하려면 JavaScript가 필요합니다. 미리보기 앱에서 스크립트가 차단되거나 파일을 따로 받았다면 아래 이미지로 세 안을 비교하세요.</p>
+          <p><a href="https://github.com/SuperSon7/Study-Lab/blob/SuperSon7/issue-5-design/docs/design/drafts/mobile.md">GitHub에서 모바일 시안 12장 보기</a></p>
+          <img src="mobile/a-home.png" width="360" style="max-width:100%" alt="A 루트 보드 홈 · 가상 예시">
+        </div>
       </div>
     </section>
 
