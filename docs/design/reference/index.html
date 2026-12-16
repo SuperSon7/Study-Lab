@@ -889,7 +889,6 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
     prevScreen: "home",
     uiState: "default",
     save: "saved",
-    savedAt: "08:04",
     clock: 4,
     notifMode: false,
     labFilter: "all",
@@ -913,7 +912,7 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
     attempts: {
       "EX-01-2": {
         id:"EX-01-2", labId:"EX-01", num:2, status:"in_progress",
-        startedAt:"07:51", endedAt:null, elapsedMin:12, elapsedSec:40,
+        startedAt:"07:51", savedAt:"08:04", endedAt:null, elapsedMin:12, elapsedSec:40,
         highestHint:"H2", step:3, compared:false, draft:"",
         questionTime:"08:03",
         question:"세운 가설이 틀렸다면 어떤 관측 결과가 나와야 할까요?",
@@ -1094,22 +1093,30 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
   function pad(n){ return String(n).padStart(2,"0"); }
   function tick(att){
     S.clock++;
-    if (att) att.elapsedMin += 1;
-    return pad(8 + Math.floor(S.clock / 60)) + ":" + pad(S.clock % 60);
+    const time = pad(8 + Math.floor(S.clock / 60)) + ":" + pad(S.clock % 60);
+    if (att) {
+      att.elapsedMin += 1;
+      att.pendingSaveAt = time;
+    }
+    return time;
   }
   function elapsedText(att){ return S.uiState === "overtime" ? "25:12 / 25:00" : `${pad(att.elapsedMin)}:${pad(att.elapsedSec)} / 25:00`; }
   function elapsedPct(att){ return S.uiState === "overtime" ? 100 : Math.min(100, (att.elapsedMin + att.elapsedSec / 60) * 4); }
   function nextHintMeta(att){ return HINT_META[Math.min(parseInt((att.highestHint||"H0").slice(1), 10) || 0, 3)]; }
 
   // 승인된 R 저장 상태 문구 + 실패 시 별도 다시 시도 버튼 (6개 화면 공통)
-  function saveLabelText(){
+  // 완료된 예시 기록은 종료 시각이 마지막 저장 시각이다.
+  function lastSavedAt(att){ return att.savedAt ?? att.endedAt.slice(-5); }
+  // 저장 애니메이션이 끝나기 전 평가해도 방금 제출한 기록보다 앞서지 않는다.
+  function latestTime(att){ return att.pendingSaveAt ?? lastSavedAt(att); }
+  function saveLabelText(att = currentWsAttempt()){
     return S.save === "failed" ? "저장 실패"
       : S.save === "saving" ? "저장 중…"
       : S.save === "offline" ? "오프라인 · 기기 보관"
-      : "저장됨 " + S.savedAt;
+      : "저장됨 " + lastSavedAt(att);
   }
-  function saveWidgetHTML(compact=false){
-    const txt = saveLabelText();
+  function saveWidgetHTML(att){
+    const txt = saveLabelText(att);
     return `<span class="save-wrap"><span class="save" data-save data-state="${S.save}" role="status"><span class="dot"></span><span data-save-text>${esc(txt)}</span></span>${S.save==="failed"?'<button type="button" class="retry" data-retry-save>다시 시도</button>':""}</span>`;
   }
 
@@ -1206,7 +1213,7 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
     const hasObs = att.entries.some(e => e.k === "obs");
     const hasHint = att.highestHint !== "H0";
     return {
-      type:"interim", at:S.savedAt, independent:false, highestHint:att.highestHint,
+      type:"interim", at:latestTime(att), independent:false, highestHint:att.highestHint,
       summary:`중간 평가 · 현재 ${att.step}/6 단계 · 최고 힌트 ${att.highestHint}`,
       concepts:[
         { name:"증상 파악", level:"L2", basis:"독립 수행", entryId:att.entries[0]?.id, sentence:`${att.entries[0]?.t||"07:53"} 초기 경보 및 증상 정리 기록` },
@@ -1224,7 +1231,7 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
     const indep = !hasHint && att.step >= 6;
     const falEntry = att.entries.find(e => e.k === "falsify");
     return {
-      type:"final", at:S.savedAt, independent:indep, highestHint:att.highestHint,
+      type:"final", at:latestTime(att), independent:indep, highestHint:att.highestHint,
       summary: indep ? "독립 해결 · 최고 힌트 H0" : `독립 해결 아님 · 최고 힌트 ${att.highestHint}`,
       concepts:[
         { name:"증상 파악", level:"L2", basis:"독립 수행", entryId:att.entries[0]?.id, sentence:"경보와 영향 범위를 근거로 정리했습니다" },
@@ -1286,13 +1293,13 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
       <div class="sp"></div>
       <span style="font-size:12px;color:var(--text-2)">다음 추천 금 <span class="mono">08:00</span> (Asia/Seoul)</span>
       <span class="vsep"></span>
-      ${saveWidgetHTML(false)}
+      ${saveWidgetHTML(primary)}
       <span class="vsep"></span>
       <button type="button" class="btn ghost sm" data-toggle-notif aria-pressed="${S.notifMode}">${svg("bell")}${S.notifMode?"알림 강조 끄기":"추천 알림 진입"}</button>
     `;
     $("#mTop").innerHTML = `
       <div class="ttl" style="padding-left:10px"><b>DevOps Gym</b><small>다음 추천 금 08:00 · 가상 예시</small></div>
-      ${saveWidgetHTML(true)}
+      ${saveWidgetHTML(primary)}
       <button type="button" class="icon-btn" data-open-state aria-label="시안 상태 점검">${svg("tune")}</button>
     `;
     $("#mSubBar").innerHTML = mobileSaveSubBar();
@@ -1360,7 +1367,7 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
         ${obsBlock}
         <div class="reentry-meta">
           <span>최고 힌트 <b class="mono">${esc(primary.highestHint)}</b> · ${primary.highestHint==="H0"?"도움 없음":"도움 받음"}</span>
-          <span>${esc(saveLabelText())} · PC</span>
+          <span>${esc(saveLabelText(primary))} · PC</span>
         </div>
         <div class="reentry-act">
           <button type="button" class="btn primary" data-open-attempt="${primary.id}">${esc(lab.id)} 이어하기</button>
@@ -1470,11 +1477,11 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
       <div class="sp"></div>
       <span style="font-size:12px;color:var(--text-3)">시나리오 ${labList.length}건</span>
       <span class="vsep"></span>
-      ${saveWidgetHTML(false)}
+      ${saveWidgetHTML()}
     `;
     $("#mTop").innerHTML = `
       <div class="ttl" style="padding-left:10px"><b>Lab 목록</b><small>상태별 주 행동 · 가상 예시</small></div>
-      ${saveWidgetHTML(true)}
+      ${saveWidgetHTML()}
       <button type="button" class="icon-btn" data-open-state aria-label="시안 상태 점검">${svg("tune")}</button>
     `;
     $("#mSubBar").innerHTML = mobileSaveSubBar();
@@ -1578,7 +1585,7 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
       <div class="sp"></div>
       <div class="timer ${S.uiState==="overtime"?"over":""}" title="권장 25분 중 경과. 시간이 지나도 시도는 끝나지 않습니다."><span class="bar" aria-hidden="true"><i style="width:${elapsedPct(att)}%"></i></span><span class="mono num">${elapsedText(att)}</span></div>
       <span class="vsep"></span>
-      ${saveWidgetHTML(false)}
+      ${saveWidgetHTML()}
       ${ro ? `<span class="vsep"></span><button type="button" class="btn primary sm" data-leave-readonly>${S.returnToEval?"평가 결과로 돌아가기":"시도 이력으로"}</button>` : `
       <span class="vsep"></span>
       <button class="btn ghost" type="button" data-hint aria-label="힌트 요청, 현재 단계 ${esc(stepObj.name)}">힌트 요청</button>
@@ -1591,7 +1598,7 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
       <button class="icon-btn" type="button" ${ro?"data-leave-readonly":'data-go="home"'} aria-label="${ro?"이전 화면으로 돌아가기":"홈으로"}">${svg("back")}</button>
       <div class="ttl"><b>${esc(lab.id)} · 시도 ${att.num}</b><small>${esc(lab.short)}${ro?" · 읽기 전용":" · 가상 예시"}</small></div>
       <button class="txt-btn" type="button" data-incident aria-haspopup="dialog">장애 상세</button>
-      ${saveWidgetHTML(true)}
+      ${saveWidgetHTML()}
     `;
 
     const overtimeBanner = S.uiState === "overtime" ? `<div class="banner crit-b">${svg("alert")}<span>권장 시간 25분이 지났습니다. 계속하거나 중간 평가를 받을 수 있습니다.</span><span class="sp"></span>${!ro?`<button type="button" class="btn sm" data-eval ${unavailable?"disabled":""}>중간 평가</button>`:""}</div>` : "";
@@ -1856,7 +1863,7 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
     $("#pcTop").innerHTML = `
       <div class="crumb"><button type="button" data-go="home">홈</button><span class="sepc">/</span><button type="button" data-open-history="${lab.id}">${esc(lab.id)} 이력</button><span class="sepc">/</span><b>평가 결과 · 시도 ${att.num}</b></div>
       <div class="sp"></div>
-      ${saveWidgetHTML(false)}
+      ${saveWidgetHTML(att)}
       <span class="vsep"></span>
       ${isInterim ? `<button type="button" class="btn primary sm" data-open-attempt="${att.id}">작업 공간으로 돌아가기</button>`
         : `<button type="button" class="btn sm" data-open-readonly="${att.id}">기록 보기</button><button type="button" class="btn primary sm" data-retry-lab="${lab.id}">재도전</button>`}
@@ -1864,7 +1871,7 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
     $("#mTop").innerHTML = `
       <button class="icon-btn" type="button" ${isInterim?`data-open-attempt="${att.id}"`:'data-go="history"'} aria-label="뒤로">${svg("back")}</button>
       <div class="ttl"><b>평가 결과</b><small>${esc(lab.id)} · 시도 ${att.num} · ${isInterim?"중간":"최종"}</small></div>
-      ${saveWidgetHTML(true)}
+      ${saveWidgetHTML(att)}
       <button class="icon-btn" type="button" data-open-state aria-label="시안 상태 점검">${svg("tune")}</button>
     `;
     $("#mSubBar").innerHTML = mobileSaveSubBar();
@@ -1989,11 +1996,11 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
       <div class="sp"></div>
       <span style="font-size:12px;color:var(--text-3)">일정 추천의 복습 후보</span>
       <span class="vsep"></span>
-      ${saveWidgetHTML(false)}
+      ${saveWidgetHTML()}
     `;
     $("#mTop").innerHTML = S.mobileReviewDetail
-      ? `<button class="icon-btn" type="button" data-close-m-review aria-label="복습 목록으로">${svg("back")}</button><div class="ttl"><b>복습 과제</b><small>${esc(sel?.concept||"")}</small></div>${saveWidgetHTML(true)}`
-      : `<div class="ttl" style="padding-left:10px"><b>복습 과제</b><small>약점 근거에서 생성 · 가상 예시</small></div>${saveWidgetHTML(true)}<button class="icon-btn" type="button" data-open-state aria-label="시안 상태 점검">${svg("tune")}</button>`;
+      ? `<button class="icon-btn" type="button" data-close-m-review aria-label="복습 목록으로">${svg("back")}</button><div class="ttl"><b>복습 과제</b><small>${esc(sel?.concept||"")}</small></div>${saveWidgetHTML()}`
+      : `<div class="ttl" style="padding-left:10px"><b>복습 과제</b><small>약점 근거에서 생성 · 가상 예시</small></div>${saveWidgetHTML()}<button class="icon-btn" type="button" data-open-state aria-label="시안 상태 점검">${svg("tune")}</button>`;
     $("#mSubBar").innerHTML = mobileSaveSubBar();
     $("#mFoot").innerHTML = renderMobileNav();
 
@@ -2105,11 +2112,11 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
       <div class="sp"></div>
       <span style="font-size:12px;color:var(--text-3)">이전 시도는 읽기 전용으로 격리 보존</span>
       <span class="vsep"></span>
-      ${saveWidgetHTML(false)}
+      ${saveWidgetHTML(sel)}
     `;
     $("#mTop").innerHTML = `
       <div class="ttl" style="padding-left:10px"><b>시도 이력</b><small>이전 시도 읽기 전용 · 시도별 격리</small></div>
-      ${saveWidgetHTML(true)}
+      ${saveWidgetHTML(sel)}
       <button class="icon-btn" type="button" data-open-state aria-label="시안 상태 점검">${svg("tune")}</button>
     `;
     $("#mSubBar").innerHTML = mobileSaveSubBar();
@@ -2223,10 +2230,14 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
     clearTimeout(saveTimer);
     S.save = "saving"; updateSaveUI();
     saveTimer = setTimeout(() => {
-      Object.values(S.attempts).forEach(a => a.entries.forEach(e => e.pend = false));
+      // 화면 전환과 관계없이 각 시도의 마지막 변경 시각으로 동기화한다.
+      for (const att of allAttempts()) {
+        if (!att.pendingSaveAt) continue;
+        att.savedAt = att.pendingSaveAt;
+        delete att.pendingSaveAt;
+        att.entries.forEach(e => e.pend = false);
+      }
       S.save = "saved";
-      const att = currentWsAttempt();
-      S.savedAt = S.clock === 4 ? "08:04" : (att.entries.at(-1)?.t || "08:05");
       $("#saveSel").value = "saved"; $("#mSaveSel").value = "saved";
       renderAll();
     }, 500);
@@ -2289,7 +2300,7 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
     const t = tick(null);
     S.attempts[id] = {
       id, labId, num:nextNum, status:"in_progress",
-      startedAt:t, endedAt:null, elapsedMin:0, elapsedSec:10,
+      startedAt:t, savedAt:t, endedAt:null, elapsedMin:0, elapsedSec:10,
       highestHint:"H0", step:1, compared:false, draft:"",
       questionTime:t,
       question:`${lab.host}의 공개 경보를 확인했습니다. 지금 관찰되는 핵심 증상과 영향 범위를 한 문장으로 정리해 볼까요?`,
@@ -2313,7 +2324,7 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
           <span><b>${esc(h.title)}</b><small>받을 수 있음: ${esc(h.can)} / 제외: ${esc(h.cant)}</small></span>
         </label>`).join("");
       const cur = HINT_META.find(h => h.lv === selectedHintLv);
-      $("#hdRec").textContent = `${cur.lv} · 시각 ${S.savedAt} · 진행 단계(${stepObj.name})`;
+      $("#hdRec").textContent = `${cur.lv} · 시각 ${latestTime(att)} · 진행 단계(${stepObj.name})`;
       $("#hdChg").textContent = `최고 힌트가 ${cur.lv}로 기록되고 이 시도는 독립 해결(H0) 집계에서 빠집니다. 해당 개념은 L1 이하로 평가됩니다.`;
       $("#hintConfirm").textContent = `${cur.lv} 힌트 받기`;
     };
@@ -2442,7 +2453,7 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
     if (t.closest("[data-eval]")) { if (["offline","failed"].includes(S.save)) return; S.evalAttemptId = currentWsAttempt().id; S.evalMode = "interim"; goScreen("eval"); return; }
     if (t.closest("[data-finish-attempt]")) {
       if (["offline","failed"].includes(S.save)) return;
-      const att = currentWsAttempt(); att.status = "completed"; att.endedAt = S.savedAt; att.evaluation = buildFinalEval(att);
+      const att = currentWsAttempt(); att.status = "completed"; att.endedAt = latestTime(att); att.evaluation = buildFinalEval(att);
       S.evalAttemptId = att.id; S.evalMode = "final"; goScreen("eval"); return;
     }
     const runEv = t.closest("[data-run-eval]");
