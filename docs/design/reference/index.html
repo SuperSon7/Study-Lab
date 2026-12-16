@@ -421,7 +421,7 @@ body.solo .pc{border-radius:0;box-shadow:none}
 
 /* ================= 모바일 390 / 360 ================= */
 .phone{
-  width:390px;height:844px;background:var(--panel);position:relative;overflow:hidden;border-radius:28px;
+  width:390px;height:844px;background:var(--panel);position:relative;overflow:clip;border-radius:28px;
   box-shadow:0 0 0 1px var(--line-strong),0 12px 32px rgba(24,24,27,.12);display:flex;flex-direction:column;
 }
 .phone.w360{width:360px;height:780px}
@@ -482,6 +482,7 @@ body.solo .phone{border-radius:0;box-shadow:none}
 .m-act{flex:none;display:flex;gap:8px;padding:10px 12px 14px;border-top:1px solid var(--line);background:var(--panel)}
 .m-act .btn{height:44px;font-size:15px;border-radius:10px}
 .m-act .btn.primary{flex:1}
+.m-act:has([data-finish-attempt]) .btn{padding-inline:6px;font-size:14px;min-width:44px}
 .m-act .btn.ghost{padding:0 14px;border:1px solid var(--line-strong);background:var(--field);color:var(--text)}
 
 /* 모바일 하단 탭 */
@@ -816,9 +817,9 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
   const LABS = {
     "EX-01":{
       id:"EX-01", name:"디스크 사용률 경고", short:"디스크 경보", host:"app-01",
-      alertText:"경보 /var 92%", alertStart:"07:41", threshold:"/var 사용률 90%", impact:"app-01 한 대",
+      alertText:"경보 /var 92%", threshold:"/var 사용률 90%", impact:"app-01 한 대",
       summary:"app-01의 /var 파티션 사용률이 임계치 90%를 넘어 92%에 도달했습니다.",
-      series:SERIES_EX01, supported:["df","du"],
+      series:SERIES_EX01, metric:"사용률", unit:"%", limit:90, ticks:[84,88,92], supported:["df","du"],
       outputs:{
         "df -h /var": () => `<pre><span class="h">Filesystem      Size  Used Avail Use% Mounted on</span>\n<span class="hi">/dev/vdb1        40G   37G  3.0G  92% /var</span></pre>`,
         "du -sh /var/log/*": () => `<pre><span class="hi">18G</span>     /var/log/app.log\n<span class="hi">1.2G</span>    /var/log/syslog</pre>`,
@@ -831,8 +832,9 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
     },
     "EX-02":{
       id:"EX-02", name:"메모리 사용량 지속 증가", short:"메모리 증가", host:"app-02",
-      alertText:"경보 RSS 86%", alertStart:"07:15", threshold:"컨테이너 메모리 85%", impact:"app-02 API 워커",
+      alertText:"경보 RSS 86%", threshold:"컨테이너 메모리 85%", impact:"app-02 API 워커",
       summary:"배치 배포 이후 app-02 워커 프로세스의 RSS가 6시간 동안 완만하게 상승했습니다.",
+      metric:"RSS", unit:"%", limit:85, ticks:[76,80,84],
       series:[["06:50",76.0],["07:00",79.4],["07:10",83.1],["07:15",85.0],["07:20",85.6],["07:28",86.0]],
       supported:["free","ps"],
       outputs:{
@@ -844,9 +846,10 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
     },
     "EX-03":{
       id:"EX-03", name:"인증서 만료 임박 경보", short:"인증서 만료", host:"edge-gw-01",
-      alertText:"경보 TLS D-2", alertStart:"06:30", threshold:"잔여 7일 미만", impact:"외부 HTTPS 진입점",
+      alertText:"경보 TLS D-2", threshold:"잔여 7일 이하", impact:"외부 HTTPS 진입점",
       summary:"edge-gw-01에서 제공 중인 TLS 인증서가 48시간 뒤 만료될 예정입니다.",
-      series:[["06:00",80.0],["06:20",86.0],["06:30",90.0],["06:40",91.0]],
+      metric:"잔여 기간", unit:"일", limit:7, ticks:[2,5,8], below:true,
+      series:[["6일 전 06:30",8],["5일 전 06:30",7],["3일 전 06:30",5],["오늘 06:30",2]],
       supported:["openssl","ls"],
       outputs:{
         "openssl x509 -noout -dates": () => `<pre>notBefore=Dec 18 00:00:00 2025 GMT\n<span class="hi">notAfter=Dec 18 23:59:59 2026 GMT</span></pre>`,
@@ -857,9 +860,10 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
     },
     "EX-04":{
       id:"EX-04", name:"DNS 응답 지연", short:"DNS 지연", host:"resolver-01",
-      alertText:"경보 p95 1.8s", alertStart:"07:45", threshold:"조회 p95 500ms", impact:"내부 서비스 조회",
+      alertText:"경보 p95 1.8s", threshold:"조회 p95 500ms", impact:"내부 서비스 조회",
       summary:"resolver-01의 내부 도메인 조회 p95 지연이 1.8초까지 상승했습니다.",
-      series:[["07:20",82.5],["07:32",84.2],["07:40",88.0],["07:45",90.0],["07:50",91.4],["07:58",92.0]],
+      metric:"조회 p95", unit:"ms", limit:500, ticks:[0,900,1800],
+      series:[["07:20",120],["07:32",220],["07:40",380],["07:45",500],["07:50",1200],["07:58",1800]],
       supported:["dig","cat"],
       outputs:{
         "dig api.internal": () => `<pre>;; Query time: <span class="hi">1820 msec</span>\n;; SERVER: 10.0.0.2#53</pre>`,
@@ -870,9 +874,10 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
     },
     "EX-05":{
       id:"EX-05", name:"작업 큐 적체", short:"큐 적체", host:"worker-03",
-      alertText:"경보 지연 4,200건", alertStart:"07:10", threshold:"대기 1,000건", impact:"알림 발송 지연",
-      summary:"worker-03 소비 속도가 급감하며 대기 작업이 4,200건까지 쌓였습니다.",
-      series:[["06:50",83.0],["07:00",86.5],["07:10",90.0],["07:20",91.6],["07:30",92.0]],
+      alertText:"경보 지연 4,210건", threshold:"대기 1,000건", impact:"알림 발송 지연",
+      summary:"worker-03 소비 속도가 급감하며 대기 작업이 4,210건까지 쌓였습니다.",
+      metric:"대기 작업", unit:"건", limit:1000, ticks:[0,2100,4200],
+      series:[["06:50",160],["07:00",480],["07:10",1000],["07:20",2450],["07:30",4210]],
       supported:["queue-stat","ps"],
       outputs:{
         "queue-stat": () => `<pre>pending=4210  active=2  retry=640</pre>`,
@@ -919,7 +924,7 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
         hyp:{ t:"07:53 · PC", text:"로그 파일이 디스크를 채우고 있다" },
         exp:{ t:"07:56 · PC", text:"로그 디렉터리 용량이 크다" },
         entries:[
-          { id:"e2-1", t:"07:53", k:"hyp", label:"가설", text:"로그 파일이 디스크를 채우고 있다", dev:"PC" },
+          { id:"e2-1", stepNo:2, t:"07:53", k:"hyp", label:"가설", text:"로그 파일이 디스크를 채우고 있다", dev:"PC" },
           { id:"e2-2", t:"07:55", k:"hint", label:"힌트 H2", text:"/var 아래에서 어떤 경로가 공간을 쓰는지 관측해 보세요.", sys:"기록: 도움 받음 · H2 관측 대상. 이 시도는 독립 해결에서 제외됩니다.", dev:"PC" },
           { id:"e2-3", t:"07:56", k:"exp", label:"예상 관측", text:"로그 디렉터리 용량이 크다", dev:"PC" },
           { id:"e2-4", t:"07:58", k:"obs", label:"관측", code:"df -h /var", text:"Use% 92%", dev:"PC" },
@@ -959,9 +964,9 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
           concepts:[
             { name:"증상 파악", level:"L2", basis:"독립 수행", entryId:"ev-sym", sentence:"08:03 증상 요약 — app-01 /var 사용률 92%, 임계 90% 초과 확인" },
             { name:"가설 수립", level:"L2", basis:"독립 수행", entryId:"ev-hyp", sentence:"08:06 가설 — 오래된 로그 파일이 /var를 채웠다" },
-            { name:"관측 대상 선택", level:"L1", basis:"도움 받음 · H2", entryId:"ev-h2", sentence:"08:09 힌트 H2 — /var 아래 경로 관측 안내 후 df 실행" },
+            { name:"관측 대상 선택", level:"L1", basis:"도움 받음 · H2", entryId:"ev-obs", sentence:"08:11 힌트 H2 후 df 실행 — /var 사용률 92%" },
             { name:"반증 관측 설계", level:"L0", basis:"독립 시도 · 재구성 미흡", entryId:"ev-fal", sentence:"08:14 반증 조건 누락 — 가설 반증 기준 없이 로그 삭제 검토", reviewId:"REV-01" },
-            { name:"안전한 복구", level:"L1", basis:"도움 받음 · H3", entryId:"ev-h3", sentence:"08:21 힌트 H3 — 용량 불일치 관측 안내 후 복구 절차 작성" },
+            { name:"안전한 복구", level:"L1", basis:"도움 받음 · H3", entryId:"ev-rec", sentence:"08:26 힌트 H3 후 열린 파일 확인과 정리 절차 기록" },
             { name:"검증", level:"미평가", basis:"근거 없음", entryId:null, sentence:"이 개념의 근거가 기록되지 않았습니다" },
           ],
         },
@@ -974,24 +979,13 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
         hyp:{ t:"월 08:04 · PC", text:"요청 캐시가 상한 없이 누적되고 있다" },
         exp:{ t:"월 08:07 · PC", text:"트래픽 감소 시에도 worker-api RSS가 줄지 않는다" },
         entries:[
-          { id:"e21-1", t:"08:04", k:"hyp", label:"가설", text:"요청 캐시가 상한 없이 누적되고 있다", dev:"PC" },
-          { id:"e21-2", t:"08:07", k:"falsify", label:"반증 관측", text:"유휴 시간에 RSS가 즉시 반환되면 누수 가설 기각", dev:"모바일" },
+          { id:"e21-1", stepNo:2, t:"08:04", k:"hyp", label:"가설", text:"요청 캐시가 상한 없이 누적되고 있다", dev:"PC" },
+          { id:"e21-2", stepNo:3, t:"08:07", k:"falsify", label:"반증 관측", text:"유휴 시간에 RSS가 즉시 반환되면 누수 가설 기각", dev:"모바일" },
           { id:"e21-3", t:"08:10", k:"obs", label:"관측", code:"ps -eo pid,rss,comm --sort=-rss", text:"worker-api 5.4G 유지", dev:"PC" },
-          { id:"e21-4", t:"08:20", k:"memo", label:"검증 근거", text:"캐시 크기 제한 반영 후 15분간 RSS 평탄 유지 확인", dev:"PC" },
+          { id:"e21-4", stepNo:6, t:"08:20", k:"memo", label:"검증 근거", text:"캐시 크기 제한 반영 후 15분간 RSS 평탄 유지 확인", dev:"PC" },
         ],
         runs:[{ t:"08:10:05", cmd:"ps -eo pid,rss,comm --sort=-rss", dev:"PC" }],
-        evaluation:{
-          type:"final", at:"월 08:23", independent:true, highestHint:"H0",
-          summary:"독립 해결 · 최고 힌트 H0",
-          concepts:[
-            { name:"증상 파악", level:"L2", basis:"독립 수행", entryId:"e21-1", sentence:"08:04 워커 RSS 증가 범위와 시점 정리" },
-            { name:"가설 수립", level:"L2", basis:"독립 수행", entryId:"e21-1", sentence:"08:04 요청 캐시 무제한 누적 가설 제시" },
-            { name:"반증 관측 설계", level:"L2", basis:"독립 수행", entryId:"e21-2", sentence:"08:07 유휴 시간 RSS 즉시 반환 시 가설 기각 조건 기록" },
-            { name:"관측 대상 선택", level:"L2", basis:"독립 수행", entryId:"e21-3", sentence:"08:10 ps RSS 정렬로 worker-api 5.4G 직접 관측" },
-            { name:"안전한 복구", level:"L2", basis:"독립 수행", entryId:"e21-4", sentence:"08:20 상한 적용 및 단계적 재시작 절차 수립" },
-            { name:"검증", level:"L2", basis:"독립 수행", entryId:"e21-4", sentence:"08:20 15분간 RSS 평탄 유지 관측 기록" },
-          ],
-        },
+        evaluation:null,
       },
       "EX-03-1": {
         id:"EX-03-1", labId:"EX-03", num:1, status:"completed",
@@ -1010,9 +1004,9 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
           type:"final", at:"금 08:31", independent:false, highestHint:"H2",
           summary:"독립 해결 아님 · 최고 힌트 H2",
           concepts:[
-            { name:"증상 파악", level:"L2", basis:"독립 수행", entryId:"e31-1", sentence:"08:08 만료 임박 대상 진입점과 잔여 시간 확인" },
+            { name:"가설 수립", level:"L2", basis:"독립 수행", entryId:"e31-1", sentence:"08:08 자동 갱신 배치의 인증서 반영 누락 가설" },
             { name:"인증서 체인 검증", level:"L0", basis:"독립 시도 · 체인 확인 누락", entryId:"e31-3", sentence:"08:18 리프 날짜만 확인하고 중간 인증서 체인 미검증", reviewId:"REV-02" },
-            { name:"무중단 갱신 절차", level:"L1", basis:"도움 받음 · H2", entryId:"e31-2", sentence:"08:13 힌트 H2 후 디스크·응답 파일 비교 기록", reviewId:"REV-03" },
+            { name:"무중단 갱신 절차", level:"미평가", basis:"절차 기록 없음", entryId:null, sentence:"08:13 힌트 H2로 디스크·응답 파일 비교 안내를 받음", reviewId:"REV-03" },
           ],
         },
       },
@@ -1024,8 +1018,8 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
         hyp:{ t:"화 08:05 · PC", text:"하위 외부 API 타임아웃으로 워커 스레드가 점유됐다" },
         exp:{ t:"화 08:09 · PC", text:"워커 수는 정상이나 retry 카운트가 빠르게 증가한다" },
         entries:[
-          { id:"e51-1", t:"08:05", k:"hyp", label:"가설", text:"하위 외부 API 타임아웃으로 워커 스레드가 점유됐다", dev:"PC" },
-          { id:"e51-2", t:"08:09", k:"falsify", label:"반증 관측", text:"retry가 0이면 외부 타임아웃 가설 기각", dev:"PC" },
+          { id:"e51-1", stepNo:2, t:"08:05", k:"hyp", label:"가설", text:"하위 외부 API 타임아웃으로 워커 스레드가 점유됐다", dev:"PC" },
+          { id:"e51-2", stepNo:3, t:"08:09", k:"falsify", label:"반증 관측", text:"retry가 0이면 외부 타임아웃 가설 기각", dev:"PC" },
           { id:"e51-3", t:"08:12", k:"obs", label:"관측", code:"queue-stat", text:"pending=4210 retry=640", dev:"PC" },
         ],
         runs:[{ t:"08:12:00", cmd:"queue-stat", dev:"PC" }],
@@ -1060,7 +1054,7 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
   const activeAttempts = () => allAttempts().filter(a => a.status === "in_progress");
   const getAttempt = id => S.attempts[id] || S.attempts[S.activeAttemptId] || S.attempts["EX-01-2"];
   const currentWsAttempt = () => S.readOnlyAttemptId ? getAttempt(S.readOnlyAttemptId) : getAttempt(S.activeAttemptId);
-  const isReadOnlyWs = () => Boolean(S.readOnlyAttemptId);
+  const isReadOnlyWs = () => Boolean(S.readOnlyAttemptId) || currentWsAttempt().status !== "in_progress";
 
   function labAttempts(labId){ return allAttempts().filter(a => a.labId === labId).sort((a,b) => b.num - a.num); }
   function pendingReviewsForLab(labId){ return S.reviews.filter(r => r.labId === labId && r.status !== "done"); }
@@ -1154,32 +1148,50 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
     return `<div class="run" tabindex="0" role="group" aria-label="명령 기록"><div class="cmd"><span class="t"><b>${hh}:${mm}</b>:${ss}</span><span class="ps">$</span><span class="c">${esc(r.cmd)}</span><span class="from">${esc(r.dev||'PC')}</span></div>${out}</div>`;
   }
 
+  function alertIndex(lab){
+    return lab.series.findIndex(([,v]) => lab.below ? v <= lab.limit : v >= lab.limit);
+  }
+
+  function reading(lab, value){
+    return (lab.unit === "%" ? value.toFixed(1) : value.toLocaleString("ko-KR")) + lab.unit;
+  }
+
   function renderChart(host, lab){
-    const series = lab.series || SERIES_EX01;
+    const { series, limit, unit, ticks } = lab;
     const compact = Boolean(host.closest("#incident"));
-    const W = compact ? 300 : 472, H = compact ? 150 : 112, pl = 26, pr = 46, pt = 10, pb = 20, y0 = 82, y1 = 94;
-    const minutes = series.map(([t]) => { const [h,m] = t.split(":").map(Number); return h*60+m; });
+    const W = compact ? 300 : 472, H = compact ? 150 : 112, pt = 10, pb = 20;
+    const wide = limit >= 100;
+    const pl = wide ? 36 : 26, pr = wide ? 74 : unit === "%" ? 46 : 54;
+    const low = Math.min(...ticks), high = Math.max(...ticks, series.at(-1)[1]);
+    const margin = (high - low) / 4;
+    const y0 = low - margin, y1 = high + margin;
+    const minutes = series.map(([t]) => {
+      const [h,m] = t.slice(-5).split(":").map(Number);
+      const daysAgo = t.includes("일 전") ? parseInt(t,10) : 0;
+      return h*60 + m - daysAgo*1440;
+    });
     const span = Math.max(1, minutes.at(-1) - minutes[0]);
     const x = i => pl + (minutes[i] - minutes[0]) * (W - pl - pr) / span;
     const y = v => pt + (y1 - v) / (y1 - y0) * (H - pt - pb);
     const pts = series.map((d,i) => [x(i), y(d[1])]);
     const path = pts.map((p,i) => (i?"L":"M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
-    const on = Math.max(0, series.findIndex(d => d[1] >= 90));
+    const on = alertIndex(lab);
     const cx = x(on);
     const hot = "M" + cx.toFixed(1) + " " + y(series[on][1]).toFixed(1) + " " + pts.slice(on).map(p => "L" + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
     const last = pts.at(-1);
-    const tickTimes = series.length >= 12 ? ["07:20","07:40","07:58"] : [series[0][0], series[on][0], series.at(-1)[0]];
-    host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(lab.id)} 지표 ${series[0][0]} ${series[0][1]}%에서 ${series.at(-1)[0]} ${series.at(-1)[1]}%로 상승, ${series[on][0]}에 임계치 도달. 가상 지표">
-      ${[84,88,92].map(v => `<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#E4E4E8"/><text x="${pl-6}" y="${y(v)+3.5}" text-anchor="end" font-size="11" fill="#666670" font-family="ui-monospace,Consolas,monospace">${v}</text>`).join("")}
-      <line x1="${pl}" x2="${W-pr}" y1="${y(90)}" y2="${y(90)}" stroke="#B4302A" stroke-dasharray="3 3" stroke-width="1"/>
-      <text x="${W-pr+6}" y="${y(90)+3.5}" font-size="11" fill="#B4302A" style="font-family:var(--sans)">임계 90</text>
+    const tickTimes = [series[0][0], series[lab.below ? Math.floor(series.length/2) : on][0], series.at(-1)[0]];
+    const alertLabel = series[on][0];
+    host.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(lab.id)} ${lab.metric} ${series[0][0]} ${reading(lab,series[0][1])}에서 ${series.at(-1)[0]} ${reading(lab,series.at(-1)[1])}, ${series[on][0]}에 임계치 ${limit}${unit} 도달. 가상 지표">
+      ${ticks.map(v => `<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#E4E4E8"/><text x="${pl-6}" y="${y(v)+3.5}" text-anchor="end" font-size="11" fill="#666670" font-family="ui-monospace,Consolas,monospace">${v}</text>`).join("")}
+      <line x1="${pl}" x2="${W-pr}" y1="${y(limit)}" y2="${y(limit)}" stroke="#B4302A" stroke-dasharray="3 3" stroke-width="1"/>
+      <text x="${W-1}" y="${lab.below ? y(limit)+3.5 : Math.max(y(limit)+3.5, last[1]+18)}" font-size="11" fill="#B4302A" text-anchor="end" style="font-family:var(--sans)">임계 ${limit}${unit}</text>
       <line x1="${cx.toFixed(1)}" x2="${cx.toFixed(1)}" y1="${pt}" y2="${H-pb}" stroke="#8C8C96" stroke-width="1"/>
-      <text x="${cx+4}" y="${pt+8}" font-size="11" fill="#4B4B55">경보 ${esc(lab.alertStart)}</text>
+      <text x="${lab.below ? cx+4 : cx-4}" text-anchor="${lab.below?"start":"end"}" y="${pt+8}" font-size="11" fill="#4B4B55">경보 ${esc(alertLabel)}</text>
       <path d="${path}" fill="none" stroke="#4B4B55" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
       <path d="${hot}" fill="none" stroke="#B4302A" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
       <circle cx="${last[0]}" cy="${last[1]}" r="4" fill="#B4302A" stroke="#FCFCFD" stroke-width="2"/>
-      <text x="${last[0]+8}" y="${last[1]+4}" font-size="11" font-weight="600" fill="#18181B" font-family="ui-monospace,Consolas,monospace">${series.at(-1)[1].toFixed(0)}%</text>
-      ${tickTimes.map(t => { const i = series.findIndex(d => d[0] === t); return i >= 0 ? `<text x="${x(i)}" y="${H-5}" text-anchor="middle" font-size="11" fill="#666670" font-family="ui-monospace,Consolas,monospace">${t}</text>` : ""; }).join("")}
+      <text x="${last[0]+8}" y="${last[1]+4}" font-size="11" font-weight="600" fill="#18181B" font-family="ui-monospace,Consolas,monospace">${series.at(-1)[1]}${unit}</text>
+      ${tickTimes.map(t => { const i = series.findIndex(d => d[0] === t); return i >= 0 ? `<text x="${x(i)}" y="${H-5}" text-anchor="middle" font-size="11" fill="#666670" font-family="ui-monospace,Consolas,monospace">${lab.below?t.slice(0,-6):t}</text>` : ""; }).join("")}
       <line class="xh" x1="0" x2="0" y1="${pt}" y2="${H-pb}" stroke="#18181B" stroke-opacity=".25" visibility="hidden"/>
       <rect x="${pl}" y="0" width="${W-pl-pr}" height="${H}" fill="transparent" class="hit"/>
     </svg><div class="tip"></div>`;
@@ -1188,7 +1200,7 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
       const b = svgEl.getBoundingClientRect(), sx = (ev.clientX - b.left) / b.width * W;
       const i = pts.reduce((best,p,n) => Math.abs(p[0]-sx) < Math.abs(pts[best][0]-sx) ? n : best, 0);
       xh.setAttribute("x1", x(i)); xh.setAttribute("x2", x(i)); xh.setAttribute("visibility", "visible");
-      tip.innerHTML = `<span class="mono">${series[i][0]}</span> · <span class="mono">${series[i][1].toFixed(1)}%</span>`;
+      tip.innerHTML = `<span class="mono">${series[i][0]}</span> · <span class="mono">${reading(lab,series[i][1])}</span>`;
       tip.style.left = (x(i)/W*100) + "%"; tip.style.top = (y(series[i][1])/H*100) + "%"; tip.classList.add("on");
     });
     hit.addEventListener("pointerleave", () => { tip.classList.remove("on"); xh.setAttribute("visibility", "hidden"); });
@@ -1199,7 +1211,7 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
       <div class="inc-h"><h3>인시던트</h3><span class="alert">${svg("alert")}${esc(lab.alertText)}</span><span class="sp"></span><span style="font-size:12px;color:var(--text-3)">공개 정보만 표시</span><button class="lnk" type="button" data-values>수치 표</button></div>
       <dl>
         <dt>대상</dt><dd class="mono" style="font-size:12px">${esc(lab.host)}</dd>
-        <dt>경보 시작</dt><dd class="mono" style="font-size:12px">${esc(lab.alertStart)}</dd>
+        <dt>경보 시작</dt><dd class="mono" style="font-size:12px">${esc(lab.series[alertIndex(lab)][0])}</dd>
         <dt>임계치</dt><dd>${esc(lab.threshold)}</dd>
         <dt>영향</dt><dd>${esc(lab.impact)}</dd>
       </dl>
@@ -1207,44 +1219,56 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
     </div>`;
   }
 
+  // 시각 아이콘(k)은 여러 단계가 공유한다. 판정에는 실제 제출 단계와 명령 기록만 사용한다.
+  function stepEntry(att, n){
+    return att.entries.findLast(e => e.stepNo === n && e.text.trim());
+  }
+  function hasResolution(att){
+    return [4,5,6].every(n => stepEntry(att,n));
+  }
+  function canFinish(att){
+    return att.status === "in_progress" && hasResolution(att) && !att.draft.trim()
+      && !["offline","failed"].includes(S.save);
+  }
+  function evaluateEntries(att){
+    const observed = att.entries.find(e => e.k === "obs" && e.code && att.runs.some(r => r.cmd === e.code) && Object.hasOwn(LABS[att.labId].outputs,e.code));
+    return [
+      ["증상 파악",stepEntry(att,1)], ["가설 수립",stepEntry(att,2)],
+      ["관측 대상 선택",observed], ["반증 관측 설계",stepEntry(att,3)],
+      ["원인 식별",stepEntry(att,4)], ["안전한 복구",stepEntry(att,5)], ["검증",stepEntry(att,6)],
+    ].map(([name,entry]) => {
+      if (!entry) return { name, level:"미평가", basis:"근거 없음", entryId:null,
+        sentence:name === "관측 대상 선택" ? "실행한 관측 명령이 없습니다." : "이 개념의 근거가 기록되지 않았습니다." };
+      const hint = att.entries.slice(0,att.entries.indexOf(entry)).findLast(e => e.k === "hint");
+      return { name, level:hint?"L1":"L2", basis:hint?`도움 받음 · ${hint.label}`:"독립 수행",
+        entryId:entry.id, sentence:`${entry.t} ${entry.code || entry.label} — ${entry.text}` };
+    });
+  }
+
   function buildInterimEval(att){
-    const hasHyp = att.entries.some(e => e.k === "hyp");
-    const hasFal = att.entries.some(e => e.k === "falsify");
-    const hasObs = att.entries.some(e => e.k === "obs");
-    const hasHint = att.highestHint !== "H0";
     return {
       type:"interim", at:latestTime(att), independent:false, highestHint:att.highestHint,
       summary:`중간 평가 · 현재 ${att.step}/6 단계 · 최고 힌트 ${att.highestHint}`,
-      concepts:[
-        { name:"증상 파악", level:"L2", basis:"독립 수행", entryId:att.entries[0]?.id, sentence:`${att.entries[0]?.t||"07:53"} 초기 경보 및 증상 정리 기록` },
-        { name:"가설 수립", level:hasHyp?"L2":"미평가", basis:hasHyp?"독립 수행":"근거 없음", entryId:att.entries.find(e=>e.k==="hyp")?.id, sentence:hasHyp?(att.hyp?.text||"가설 기록 확인"):"이 개념의 근거가 기록되지 않았습니다" },
-        { name:"관측 대상 선택", level:hasObs?(hasHint?"L1":"L2"):"미평가", basis:hasObs?(hasHint?`도움 받음 · ${att.highestHint}`:"독립 수행"):"근거 없음", entryId:att.entries.find(e=>e.k==="obs"||e.k==="hint")?.id, sentence:hasObs?"터미널 관측 및 힌트 근거 확인":"이 개념의 근거가 기록되지 않았습니다" },
-        { name:"반증 관측 설계", level:hasFal?"L2":"미평가", basis:hasFal?"독립 수행":"아직 작성 전", entryId:att.entries.find(e=>e.k==="falsify")?.id, sentence:hasFal?(att.entries.find(e=>e.k==="falsify").text):"아직 반증 관측을 작성하지 않았습니다" },
-        { name:"안전한 복구", level:att.step>=5?"L1":"미평가", basis:att.step>=5?"진행 중 근거":"아직 도달 전", entryId:null, sentence:"아직 복구 단계에 도달하지 않았습니다" },
-        { name:"검증", level:"미평가", basis:"아직 도달 전", entryId:null, sentence:"아직 검증 단계에 도달하지 않았습니다" },
-      ],
+      concepts:evaluateEntries(att),
     };
   }
 
   function buildFinalEval(att){
-    const hasHint = att.highestHint !== "H0";
-    const indep = !hasHint && att.step >= 6;
-    const falEntry = att.entries.find(e => e.k === "falsify");
+    const independent = att.status === "completed" && att.highestHint === "H0" && hasResolution(att);
     return {
-      type:"final", at:latestTime(att), independent:indep, highestHint:att.highestHint,
-      summary: indep ? "독립 해결 · 최고 힌트 H0" : `독립 해결 아님 · 최고 힌트 ${att.highestHint}`,
-      concepts:[
-        { name:"증상 파악", level:"L2", basis:"독립 수행", entryId:att.entries[0]?.id, sentence:"경보와 영향 범위를 근거로 정리했습니다" },
-        { name:"가설 수립", level:"L2", basis:"독립 수행", entryId:att.entries.find(e=>e.k==="hyp")?.id, sentence:att.hyp?.text||"원인 가설을 명확히 기록했습니다" },
-        { name:"관측 대상 선택", level:hasHint?"L1":"L2", basis:hasHint?`도움 받음 · ${att.highestHint}`:"독립 수행", entryId:att.entries.find(e=>e.k==="hint"||e.k==="obs")?.id, sentence:hasHint?`힌트 ${att.highestHint} 이후 관측 수행`:"스스로 관측 명령을 선택해 실행했습니다" },
-        { name:"반증 관측 설계", level:falEntry?"L2":"L0", basis:falEntry?"독립 수행":"반증 미기록", entryId:falEntry?.id||att.entries[0]?.id, sentence:falEntry?falEntry.text:"가설 반증 조건 기록이 부족합니다", reviewId:falEntry?null:"REV-01" },
-        { name:"안전한 복구", level:hasHint?"L1":"L2", basis:hasHint?`도움 받음 · ${att.highestHint}`:"독립 수행", entryId:att.entries.at(-2)?.id||att.entries.at(-1)?.id, sentence:"영향 범위와 롤백 기준을 포함한 복구 절차 기록" },
-        { name:"검증", level:"L2", basis:"독립 수행", entryId:att.entries.at(-1)?.id, sentence:"복구 후 정상화 확인 관측 기준 기록" },
-      ],
+      type:"final", at:att.endedAt || latestTime(att), independent, highestHint:att.highestHint,
+      summary:`${independent?"독립 해결":"독립 해결 아님"} · 최고 힌트 ${att.highestHint}`,
+      concepts:evaluateEntries(att),
     };
   }
 
-  /* ================== 사이드바 & 모바일 하단 탭 ================== */
+  // 이전 시도 역시 남아 있는 근거만 평가한다.
+  S.attempts["EX-02-1"].evaluation = buildFinalEval(S.attempts["EX-02-1"]);
+
+  function resultLabel(att){
+    return att.evaluation.independent ? "독립 해결" : att.highestHint === "H0" ? "근거 부족" : "도움 받음";
+  }
+
   function renderSide(){
     const revs = S.reviews.filter(r => r.status !== "done").length;
     const actives = activeAttempts();
@@ -1322,13 +1346,13 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
     } else if (S.uiState === "empty" || !primary) {
       reentryPC = `<section class="reentry" aria-label="추천 Lab 시작">
         <div class="reentry-h"><h2>EX-04 DNS 응답 지연</h2><span class="virt">가상 예시</span></div>
-        <p class="q" style="margin-top:0;font-size:18px">아직 시작한 Lab이 없습니다. 추천 Lab으로 첫 25분 진단을 시작해 보세요.</p>
+        <p class="q" style="margin-top:0;font-size:18px">진행 중인 Lab이 없습니다. 추천 Lab으로 25분 진단을 시작해 보세요.</p>
         <div class="reentry-meta"><span>신규 추천</span><span>권장 <b class="mono">25:00</b></span><span>시작 확인 후 새 시도 생성</span></div>
         <div class="reentry-act"><button type="button" class="btn primary" data-start-lab="EX-04">EX-04 시작</button><button type="button" class="btn" data-go="labs">Lab 목록 보기</button></div>
       </section>`;
       reentryM = `<section class="reentry" style="padding:10px 0 16px" aria-label="추천 Lab 시작">
         <h2 style="margin:0;font-size:18px;font-weight:650">EX-04 DNS 응답 지연</h2>
-        <p style="margin:0;font-size:14px;color:var(--text-2)">아직 시작한 Lab이 없습니다. 추천 Lab으로 시작해 보세요.</p>
+        <p style="margin:0;font-size:14px;color:var(--text-2)">진행 중인 Lab이 없습니다. 추천 Lab으로 시작해 보세요.</p>
         <button type="button" class="btn primary" style="width:100%" data-start-lab="EX-04">EX-04 시작</button>
       </section>`;
     } else if (S.uiState === "unrestorable") {
@@ -1524,7 +1548,7 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
       const lat = list[0];
       if (lat.status === "in_progress") return `시도 ${lat.num} · ${lat.step}/6 ${STEPS[lat.step-1].name} · 최고 힌트 ${lat.highestHint} · ${elapsedText(lat)}`;
       if (!lat.evaluation) return `시도 ${lat.num} 완료 · 평가 전 (${lat.endedAt})`;
-      return `시도 ${lat.num} · 최고 힌트 ${lat.highestHint} · ${lat.evaluation.independent?"독립 해결":"도움 받음"} · ${lat.endedAt}`;
+      return `시도 ${lat.num} · 최고 힌트 ${lat.highestHint} · ${resultLabel(lat)} · ${lat.endedAt}`;
     };
 
     const emptyFilter = `<div class="state-box"><h3>‘${esc(filterMeta.find(f=>f.k===S.labFilter)?.label)}’ Lab이 없습니다</h3><p>다른 상태를 선택하거나 필터를 해제해 전체 목록을 확인하세요.</p><div class="act-row"><button type="button" class="btn primary" data-lab-filter="all">필터 해제</button></div></div>`;
@@ -1591,7 +1615,7 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
       <button class="btn ghost" type="button" data-hint aria-label="힌트 요청, 현재 단계 ${esc(stepObj.name)}">힌트 요청</button>
       <span id="evalReason" class="warn" data-warning role="status" ${unavailable?"":"hidden"}></span>
       <button class="btn" type="button" data-eval aria-describedby="evalReason" ${unavailable?"disabled":""}>중간 평가</button>
-      ${att.step >= 6 ? `<button class="btn primary" type="button" data-finish-attempt ${unavailable?"disabled":""}>완료·최종 평가</button>` : ""}`}
+      ${hasResolution(att) ? `<button class="btn primary" type="button" data-finish-attempt ${!canFinish(att)?"disabled":""}>완료·최종 평가</button>` : ""}`}
     `;
 
     $("#mTop").innerHTML = `
@@ -1622,10 +1646,10 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
       $("#pcBody").innerHTML = `<div class="pc-scroll">${err}</div>`; $("#mBody").innerHTML = err; $("#mFoot").innerHTML = ""; return;
     }
 
-    const isEmptyWs = S.uiState === "empty";
+    const isEmptyWs = !ro && S.uiState === "empty";
     const entries = isEmptyWs ? [] : att.entries;
     const runs = isEmptyWs ? [] : att.runs;
-    const qText = isEmptyWs ? "경보 내용을 읽고 가장 먼저 확인하고 싶은 증상이나 가설을 적어 보세요." : att.question;
+    const qText = ro && att.status === "completed" ? "완료된 시도입니다. 기록과 관측 원본을 확인할 수 있습니다." : isEmptyWs ? "경보 내용을 읽고 가장 먼저 확인하고 싶은 증상이나 가설을 적어 보세요." : att.question;
     const errInline = S.uiState === "error" ? inPlaceErrorHTML("멘토 응답을 받지 못했습니다", "응답 요청에 실패했습니다. 작성한 답은 이미 저장되어 있습니다.") : "";
 
     $("#pcBody").innerHTML = `<div class="ws-grid">
@@ -1713,7 +1737,7 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
       ${runs.length ? `<div class="m-obs">
         <div class="m-obs-h">${svg("term")}<b>마지막 관측</b><span>가상 터미널</span><span class="sp"></span><span class="mono" style="font-size:11px;color:var(--text-3)">${esc(lastRun.t.slice(0,5))} · ${esc(lastRun.dev||"PC")}</span></div>
         <pre><span class="c">$ ${esc(lastRun.cmd)}</span>\n${lastRun.cmd==="du -sh /var/log/*"?"18G     /var/log/app.log\n1.2G    /var/log/syslog":lastRun.cmd==="df -h /var"?"/dev/vdb1  40G  37G  3.0G  92% /var":"출력 원본에서 전체 내용을 확인하세요"}</pre>
-        <button class="more" type="button" data-open-sheet><span>${att.compared?"출력 원본과 용량 비교":`출력 원본과 이전 관측 <span data-runcount style="color:var(--text-3);font-weight:400">${runs.length}건</span>`}</span>${svg("chev")}</button>
+        <button class="more" type="button" data-open-sheet><span>${att.compared && Object.keys(lab.capRows).length?"출력 원본과 용량 비교":`출력 원본과 이전 관측 <span data-runcount style="color:var(--text-3);font-weight:400">${runs.length}건</span>`}</span>${svg("chev")}</button>
       </div>` : ""}
       ${!ro ? `<div class="m-in">
         <label for="mDraft">${esc(stepObj.label)} <span>· ${esc(stepObj.task)}</span></label>
@@ -1732,9 +1756,8 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
       ? `<div class="m-act"><button class="btn primary" type="button" data-leave-readonly>${S.returnToEval?"평가 결과로 돌아가기":"시도 이력으로"}</button></div>`
       : `<div class="m-act">
           <button class="btn ghost" type="button" data-hint>힌트</button>
-          ${att.step >= 6
-            ? `<button class="btn primary" type="button" data-finish-attempt ${unavailable?"disabled":""}>완료·최종 평가</button>`
-            : `<button class="btn primary" type="button" data-submit ${att.draft.trim()?"":"disabled"}>${esc(stepObj.btn)}</button>`}
+          <button class="btn primary" type="button" data-submit ${att.draft.trim()?"":"disabled"}>${esc(stepObj.btn)}</button>
+          ${hasResolution(att) ? `<button class="btn primary" type="button" data-finish-attempt ${canFinish(att)?"":"disabled"}>완료·최종 평가</button>` : ""}
         </div>`;
 
     $("[data-sheet-host]").textContent = lab.host;
@@ -1744,10 +1767,10 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
     renderWsTimeline(att, false);
     renderWsLogs(att, lab);
     updateSaveUI();
-    bindWsInputs(att, lab);
+    if (!ro) bindWsInputs(att, lab);
 
     if (S.focusEntryId) {
-      const targetEl = $(`[data-entry-id="${S.focusEntryId}"]`) || $(`[data-entry-id-m="${S.focusEntryId}"]`);
+      const targetEl = visibleEvidence(`[data-entry-id="${S.focusEntryId}"],[data-entry-id-m="${S.focusEntryId}"]`, S.returnToEval?.panel);
       if (targetEl) {
         targetEl.scrollIntoView({ block:"center" });
         targetEl.setAttribute("tabindex", "-1");
@@ -1780,9 +1803,11 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
     host.innerHTML = incidentHTML(lab);
     $(".inc", host).removeAttribute("data-region");
     renderChart($("[data-chart]", host), lab);
-    const series = lab.series || SERIES_EX01;
+    const series = lab.series;
+    const on = alertIndex(lab);
+    $("#values th:last-child").textContent = lab.metric;
     $("#values h2").textContent = `${lab.id} · ${lab.threshold} (가상 지표)`;
-    $("#values tbody").innerHTML = series.map(([t,v]) => `<tr><td>${t}</td><td>${v.toFixed(1)}%${t===lab.alertStart?" · 경보 시작":""}</td></tr>`).join("");
+    $("#values tbody").innerHTML = series.map(([t,v],i) => `<tr><td>${t}</td><td>${reading(lab,v)}${i===on?" · 경보 시작":""}</td></tr>`).join("");
   }
 
   function bindWsInputs(att, lab){
@@ -1790,6 +1815,7 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
     const sync = src => {
       drafts.forEach(d => { if (d !== src && d.value !== att.draft) d.value = att.draft; });
       $$("[data-submit]").forEach(b => b.disabled = !att.draft.trim());
+      $$("[data-finish-attempt]").forEach(b => b.disabled = !canFinish(att));
     };
     drafts.forEach(d => {
       d.addEventListener("input", () => { att.draft = d.value; sync(d); });
@@ -1821,16 +1847,17 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
   }
 
   function submitReasoning(att, dev){
+    if (isReadOnlyWs() || att.status !== "in_progress") return;
     const text = att.draft.trim(); if (!text) return;
     const t = tick(att);
     const pend = ["offline","failed"].includes(S.save);
     const curStep = STEPS[Math.min(att.step, 6) - 1];
-    att.entries.push({ id:"e-"+Date.now(), t, k:curStep.kind, label:curStep.label, text, dev, pend });
+    att.entries.push({ id:"e-"+Date.now(), t, stepNo:curStep.n, k:curStep.kind, label:curStep.label, text, dev, pend });
     if (att.step === 2 && !att.hyp) att.hyp = { t:`${t} · ${dev}`, text };
     att.draft = "";
     att.questionTime = t;
     if (att.step === 3) {
-      att.compared = att.entries.some(e => e.k === "hyp") && att.entries.some(e => e.k === "falsify");
+      att.compared = att.labId === "EX-01" && Boolean(stepEntry(att,2) && stepEntry(att,3));
       att.step = 4;
       att.question = "관측 결과를 종합하면 어떤 원인이 가장 설득력 있나요?";
     } else if (att.step === 4) {
@@ -1854,10 +1881,27 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
   }
 
   /* ================== 화면 4: 평가 결과 (Linear 이슈 상세 + 280px 사다리) ================== */
+  function visibleEvidence(selector, panel){
+    const visible = $$(selector).filter(el => el.getClientRects().length);
+    return visible.find(el => el.closest(panel || "#pc")) || visible[0];
+  }
+  function evidencePosition(button){
+    return { idx:button.dataset.evIdx, panel:button.closest("#phone")?"#phone":"#pc",
+      scroll:button.closest("#mBody,.col-main").scrollTop };
+  }
+  function restoreEvidence(pos){
+    const button = visibleEvidence(`[data-ev-idx="${pos.idx}"]`,pos.panel);
+    if (!button) return;
+    const container = button.closest("#mBody,.col-main");
+    container.scrollTop = pos.scroll;
+    button.focus({ preventScroll:true });
+    button.scrollIntoView({ block:"nearest" });
+  }
+
   function renderEval(){
     const att = getAttempt(S.evalAttemptId);
     const lab = LABS[att.labId];
-    const isInterim = S.evalMode === "interim";
+    const isInterim = att.status === "in_progress";
     const ev = isInterim ? buildInterimEval(att) : att.evaluation;
 
     $("#pcTop").innerHTML = `
@@ -2150,7 +2194,7 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
     const evalChip = a => {
       if (a.status === "in_progress") return `<span class="mono" style="font-size:11.5px;color:var(--text-3)">${a.step}/6</span>`;
       if (!a.evaluation) return levelBadgeHTML("미평가");
-      return `<span class="st-chip">${a.evaluation.independent?"독립 해결":"도움 받음"}</span>`;
+      return `<span class="st-chip">${resultLabel(a)}</span>`;
     };
 
     const detailPC = sel ? (() => {
@@ -2207,7 +2251,8 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
   let saveTimer;
   function updateSaveUI(){
     const unavailable = ["offline","failed"].includes(S.save);
-    $$("[data-eval],[data-finish-attempt]").forEach(b => b.disabled = unavailable);
+    $$("[data-eval]").forEach(b => b.disabled = unavailable);
+    $$("[data-finish-attempt]").forEach(b => b.disabled = !canFinish(currentWsAttempt()));
     $$("[data-warning]").forEach(el => {
       el.hidden = !unavailable;
       const isMob = Boolean(el.closest("#phone"));
@@ -2334,6 +2379,7 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
   }
   $("#hintConfirm").addEventListener("click", () => {
     const att = currentWsAttempt();
+    if (isReadOnlyWs()) return;
     const h = HINT_META.find(x => x.lv === selectedHintLv);
     const t = tick(att);
     if (h.num > (parseInt((att.highestHint||"H0").slice(1), 10) || 0)) att.highestHint = h.lv;
@@ -2398,6 +2444,7 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
   function goScreen(scr, opts={}){
     if (scr !== S.screen) S.prevScreen = S.screen;
     S.screen = scr;
+    $("#mBody").scrollTop = 0;
     if (!opts.keepReadOnly) { S.readOnlyAttemptId = null; S.focusEntryId = null; }
     if (!opts.keepReturn) { S.returnToEval = null; S.returnHistoryId = null; }
     if (scr !== "review") S.mobileReviewDetail = false;
@@ -2410,6 +2457,7 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
     $("#mSaveSel").value = S.save === "saving" ? "saved" : S.save;
     $("#mScreenSel").value = S.screen;
     $("#pcCap").textContent = `PC 1440 × 900 · ${SCREEN_CAPS[S.screen]}`;
+    const focused = S.screen === "eval" && document.activeElement.matches("[data-ev-idx]") ? evidencePosition(document.activeElement) : null;
     renderSide();
     if (S.screen === "home") renderHome();
     else if (S.screen === "labs") renderLabs();
@@ -2417,6 +2465,7 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
     else if (S.screen === "eval") renderEval();
     else if (S.screen === "review") renderReview();
     else if (S.screen === "history") renderHistory();
+    if (focused) restoreEvidence(focused);
   }
 
   document.addEventListener("click", e => {
@@ -2435,13 +2484,13 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
     const evJump = t.closest("[data-ev-jump]");
     if (evJump) {
       S.readOnlyAttemptId = evJump.dataset.evJump; S.focusEntryId = evJump.dataset.entry || null;
-      S.returnToEval = S.screen === "eval" ? { attemptId:S.evalAttemptId, mode:S.evalMode, idx:evJump.dataset.evIdx } : { screen:S.screen };
+      S.returnToEval = S.screen === "eval" ? { attemptId:S.evalAttemptId, mode:S.evalMode, ...evidencePosition(evJump) } : { screen:S.screen };
       goScreen("workspace", { keepReadOnly:true, keepReturn:true }); return;
     }
     if (t.closest("[data-leave-readonly]")) {
       const ret = S.returnToEval, hId = S.returnHistoryId;
       S.readOnlyAttemptId = null; S.focusEntryId = null; S.returnToEval = null; S.returnHistoryId = null;
-      if (ret && ret.attemptId) { S.evalAttemptId = ret.attemptId; S.evalMode = ret.mode; goScreen("eval"); if (ret.idx != null) $(`[data-ev-idx="${ret.idx}"]`)?.focus(); }
+      if (ret && ret.attemptId) { S.evalAttemptId = ret.attemptId; S.evalMode = ret.mode; goScreen("eval"); if (ret.idx != null) restoreEvidence(ret); }
       else if (ret && ret.screen) goScreen(ret.screen);
       else { goScreen("history"); if (hId) $(`[data-hist-return="${hId}"]`)?.focus(); }
       return;
@@ -2450,14 +2499,14 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
     if (openEval) { S.evalAttemptId = openEval.dataset.openEval; S.evalMode = "final"; goScreen("eval"); return; }
     const openInt = t.closest("[data-open-interim]");
     if (openInt) { if (["offline","failed"].includes(S.save)) return; S.evalAttemptId = openInt.dataset.openInterim; S.evalMode = "interim"; goScreen("eval"); return; }
-    if (t.closest("[data-eval]")) { if (["offline","failed"].includes(S.save)) return; S.evalAttemptId = currentWsAttempt().id; S.evalMode = "interim"; goScreen("eval"); return; }
+    if (t.closest("[data-eval]")) { if (isReadOnlyWs() || ["offline","failed"].includes(S.save)) return; S.evalAttemptId = currentWsAttempt().id; S.evalMode = "interim"; goScreen("eval"); return; }
     if (t.closest("[data-finish-attempt]")) {
-      if (["offline","failed"].includes(S.save)) return;
+      if (isReadOnlyWs() || !canFinish(currentWsAttempt())) return;
       const att = currentWsAttempt(); att.status = "completed"; att.endedAt = latestTime(att); att.evaluation = buildFinalEval(att);
       S.evalAttemptId = att.id; S.evalMode = "final"; goScreen("eval"); return;
     }
     const runEv = t.closest("[data-run-eval]");
-    if (runEv) { const att = getAttempt(runEv.dataset.runEval); att.evaluation = buildFinalEval(att); S.evalAttemptId = att.id; S.evalMode = "final"; renderAll(); return; }
+    if (runEv) { const att = getAttempt(runEv.dataset.runEval); if (att.status !== "completed" || att.evaluation) return; att.evaluation = buildFinalEval(att); S.evalAttemptId = att.id; S.evalMode = "final"; renderAll(); return; }
     const openRev = t.closest("[data-open-review]");
     if (openRev) { S.selectedReviewId = openRev.dataset.openReview; S.mobileReviewDetail = true; goScreen("review"); return; }
     const selRev = t.closest("[data-select-review]");
@@ -2481,6 +2530,7 @@ dialog .btn{height:auto;white-space:normal;padding:8px 14px}
     if (startBtn) { openStartDialog(startBtn.dataset.startLab, startBtn); return; }
     const retryBtn = t.closest("[data-retry-lab]");
     if (retryBtn) { openRetryDialog(retryBtn.dataset.retryLab, retryBtn); return; }
+    if (isReadOnlyWs() && t.closest("[data-hint],[data-toggle-memo],[data-save-memo],[data-submit]")) return;
     const hintBtn = t.closest("[data-hint]");
     if (hintBtn) { openHintDialog(hintBtn); return; }
     const subBtn = t.closest("[data-submit]");
