@@ -4,6 +4,7 @@
   "orchestrator": "orca",
   "teams": [
     "planning",
+    "design",
     "dev"
   ],
   "default_mode": "delivery",
@@ -13,8 +14,13 @@
     "install": []
   },
   "design": {
-    "app_url": "",
-    "pages": []
+    "app_url": "http://127.0.0.1:8765",
+    "pages": [
+      {
+        "name": "gallery",
+        "path": "/index.html"
+      }
+    ]
   },
   "overrides": {
     "roles": {}

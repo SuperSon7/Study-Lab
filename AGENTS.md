@@ -2,7 +2,7 @@
 
 ## Project
 Study Lab은 초기 저장소로, 아직 애플리케이션 코드나 패키지 매니페스트가 없다.
-기획과 개발 팀을 Orca로 운영한다. 루트의 agent-kit.yaml이 설정 원본이며
+기획, 디자인, 개발 팀을 Orca로 운영한다. 루트의 agent-kit.yaml이 설정 원본이며
 orca.yaml은 새 작업 공간에서 .agent-kit/scripts/worktree-setup.mjs를 실행한다.
 
 ## Commands
@@ -20,16 +20,27 @@ orca.yaml은 새 작업 공간에서 .agent-kit/scripts/worktree-setup.mjs를 �
 - 인증 상태, 로컬 캡처 및 사용량 기록은 커밋하지 않는다.
 
 ## Design
-현재 화면과 로컬 앱 주소가 없어 디자인 팀과 화면 캡처를 사용하지 않는다.
+디자인 팀은 화면 스펙을 작성하고 PC·모바일 시안을 제작해 비교한다.
+정적 시안은 `docs/design/drafts/index.html`을 브라우저에서 바로 열어 비교한다.
+갤러리 첫 화면을 캡처하려면 저장소 루트에서 다음 명령으로 시안 폴더만 제공한다.
+
+```sh
+python -m http.server 8765 --bind 127.0.0.1 --directory docs/design/drafts
+```
+
+다른 터미널에서 `node .agent-kit/scripts/capture.mjs --only gallery`를 실행한다.
+캡처 대상은 정적 갤러리이며 PC·모바일 시안은 갤러리의 뷰포트 버튼으로 전환한다.
 
 <!-- agent-kit:begin v0.1.1 — 이 블록은 agent-kit sync가 관리한다. 직접 고치지 말고 프로젝트 규칙은 블록 밖에 쓴다. -->
 ## Agent team (agent-kit)
 
-켜진 팀: planning, dev · 오케스트레이터: orca · 기본 모드: delivery
+켜진 팀: planning, design, dev · 오케스트레이터: orca · 기본 모드: delivery
 팀 정의 `.agent-kit/teams/`, 역할 배치 `.agent-kit/config/agents.yaml`, 모델 등급 `.agent-kit/config/models.yaml`,
 상태·라벨 `.agent-kit/core/STATE.md`, 안전 `.agent-kit/core/SAFETY.md`, 인계 `.agent-kit/core/HANDOFF.md`.
 이 블록과 블록 밖 프로젝트 규칙이 충돌하면 블록 밖 규칙을 따른다.
 
+디자인 작업은 .agent-kit/teams/design/TEAM.md와 .agent-kit/skills/ 아래 design-spec, ui-draft, design-review의 SKILL.md를 우선한다.
+실제 화면 근거 → 적용 → 동일 상태 캡처로 독립 검수한다. 시각 품질과 기능을 분리하고 최종 시각 승인은 사람이 한다.
 ### 일의 단위
 1. 일은 GitHub Issue 단위로 한다. Issue 하나 = 브랜치 하나 = 작업 공간 하나 = PR 하나.
 2. 수용 기준이 없는 Issue는 구현하지 않는다. `needs-spec` 라벨을 요청하고 멈춘다.

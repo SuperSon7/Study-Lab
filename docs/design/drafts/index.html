@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DevOps Gym (가칭) — UI 시안 비교 갤러리 (Issue #5)</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a href="#stage-main" class="skip-link">시안 미리보기로 건너뛰기</a>
+
+  <header class="gallery-bar" aria-label="시안 갤러리 제어" hidden>
+    <div class="gallery-bar-inner">
+      <div class="gallery-brand">
+        <svg class="icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+          <rect x="2.5" y="3.5" width="15" height="13" rx="1.5"/>
+          <path d="M7.5 3.5v13M2.5 8h15"/>
+        </svg>
+        <h1 class="gallery-title">DevOps Gym (가칭) UI 시안 갤러리</h1>
+        <span class="gallery-meta-badge">가상 예시</span>
+      </div>
+
+      <nav class="gallery-quick-links" aria-label="갤러리 섹션 이동">
+        <a href="https://github.com/SuperSon7/Study-Lab/blob/SuperSon7/issue-5-design/docs/design/drafts/mobile.md" class="gallery-anchor">이미지 12장</a>
+        <a href="#comparison-section" class="gallery-anchor">비교표</a>
+        <a href="#recommendation-section" class="gallery-anchor">추천안</a>
+      </nav>
+      <button type="button" class="gallery-options" aria-expanded="false" aria-controls="gallery-extra direction-brief">보기 설정</button>
+    </div>
+
+    <div class="gallery-controls-wrap">
+      <div class="gallery-controls">
+        <div class="control-group" role="group" aria-label="시안 방향 선택">
+          <span class="control-label">방향</span>
+          <div class="segmented" role="tablist" aria-label="시안 방향">
+            <button type="button" role="tab" id="tab-dir-a" class="seg-btn is-active" data-dir="a" aria-selected="true">A · 루트 보드</button>
+            <button type="button" role="tab" id="tab-dir-b" class="seg-btn" data-dir="b" aria-selected="false">B · 야간 노선도</button>
+            <button type="button" role="tab" id="tab-dir-c" class="seg-btn" data-dir="c" aria-selected="false">C · 세로 악보</button>
+          </div>
+        </div>
+
+        <div class="control-group" role="group" aria-label="화면 선택">
+          <span class="control-label">화면</span>
+          <div class="segmented" role="tablist" aria-label="대상 화면">
+            <button type="button" role="tab" class="seg-btn is-active" data-screen="home" aria-selected="true">홈</button>
+            <button type="button" role="tab" class="seg-btn" data-screen="labs" aria-selected="false">Lab 목록</button>
+            <button type="button" role="tab" class="seg-btn" data-screen="workspace" aria-selected="false">작업 공간</button>
+            <button type="button" role="tab" class="seg-btn" data-screen="eval" aria-selected="false">평가 결과</button>
+          </div>
+        </div>
+
+      </div>
+      <div class="gallery-controls" id="gallery-extra">
+        <div class="control-group" role="group" aria-label="뷰포트 전환">
+          <span class="control-label">뷰포트</span>
+          <div class="segmented" role="tablist" aria-label="뷰포트 크기">
+            <button type="button" role="tab" class="seg-btn is-active" data-viewport="pc" aria-selected="true">PC 1440</button>
+            <button type="button" role="tab" class="seg-btn" data-viewport="mobile" aria-selected="false">모바일 360</button>
+            <button type="button" role="tab" class="seg-btn" data-viewport="both" aria-selected="false">나란히</button>
+          </div>
+        </div>
+
+        <div class="control-group control-group-state" role="group" aria-label="화면 상태 및 시트 미리보기">
+          <span class="control-label">상태</span>
+          <div class="state-pills" id="state-controls"></div>
+        </div>
+      </div>
+
+      <div class="direction-brief" id="direction-brief" aria-live="polite"></div>
+    </div>
+  </header>
+
+  <main id="stage-main" class="gallery-main">
+    <section class="stage-section" aria-label="선택된 시안 미리보기">
+      <div class="stage-viewport-host" id="stage-viewport-host">
+        <div class="gallery-fallback">
+          <h1>모바일 시안 미리보기</h1>
+          <p>화면을 전환하려면 JavaScript가 필요합니다. 미리보기 앱에서 스크립트가 차단되거나 파일을 따로 받았다면 아래 이미지로 세 안을 비교하세요.</p>
+          <p><a href="https://github.com/SuperSon7/Study-Lab/blob/SuperSon7/issue-5-design/docs/design/drafts/mobile.md">GitHub에서 모바일 시안 12장 보기</a></p>
+          <img src="mobile/a-home.png" width="360" style="max-width:100%" alt="A 루트 보드 홈 · 가상 예시">
+        </div>
+      </div>
+    </section>
+
+    <section id="comparison-section" class="report-section" aria-labelledby="comparison-heading">
+      <div class="report-inner">
+        <div class="report-header">
+          <h2 id="comparison-heading" class="report-title">시안 A · B · C 구조 비교</h2>
+          <p class="report-desc">동일한 가상 데이터(EX-01~EX-05)와 4개 화면(홈·Lab 목록·작업 공간·평가 결과)을 PC 1440px 및 모바일 360px로 구현한 설계 기준 비교표입니다. 모든 토큰 값과 새 컴포넌트는 사람 승인 전 제안입니다.</p>
+        </div>
+
+        <div class="table-scroll">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th scope="col">비교 기준</th>
+                <th scope="col">방향 A · 루트 보드</th>
+                <th scope="col">방향 B · 야간 노선도</th>
+                <th scope="col">방향 C · 세로 악보</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">시각 세계 · 색 전략</th>
+                <td>실내 암장 루트 태그 · 밝은 콘크리트 회색 바탕, 절제된 상태 테이프 색</td>
+                <td>역사 법랑 노선도 · 짙은 남색 바탕, 4색 역할 노선(코발트·초록·호박·주홍)</td>
+                <td>무용 기보 악보 · 흰 종이 단색 먹선, 채움 패턴(꽉 참·빗금·점선) + 오류만 빨강</td>
+              </tr>
+              <tr>
+                <th scope="row">탐색 · 작업 공간 구조</th>
+                <td>PC 좌측 레일 / 모바일 하단 4탭 · 작업 공간 3단 고정 분할</td>
+                <td>상단 바 + 학습 단계 노선 띠 · 작업 공간 단일 패널 탭 전환 + 우측 "다음 역"</td>
+                <td>얇은 상단 바 + 명령 팔레트(Ctrl+K) · 시간축 양쪽 대칭 보표 + 우측 상세 패널</td>
+              </tr>
+              <tr>
+                <th scope="row">이어하기 접근 (홈 → 작업 공간)</th>
+                <td><strong>1회</strong> (가장 큰 루트 태그 카드 주 버튼)</td>
+                <td><strong>1회</strong> (출발 안내판 최상단 행 주 버튼)</td>
+                <td><strong>1회</strong> ("지금" 띠 주 버튼 또는 Ctrl+K)</td>
+              </tr>
+              <tr>
+                <th scope="row">멘토 / 터미널 분리</th>
+                <td><strong>4중 분리</strong> (표면·글꼴·화자·PC 좌우 고정 열) · 오인 가능성 매우 낮음</td>
+                <td><strong>4중 분리</strong> (표면·글꼴·화자·별도 탭) · 화면상 섞이지 않으나 대조 시 탭 전환 필요</td>
+                <td><strong>4중 분리</strong> (표면·글꼴·화자·시간축 좌우 레인) · 시간순 인과 대조 명확</td>
+              </tr>
+              <tr>
+                <th scope="row">인시던트 패널 접근</th>
+                <td><strong>PC 0회</strong>(좌측 상단 상시) / <strong>모바일 1회</strong>(머리줄 버튼 또는 세그먼트)</td>
+                <td><strong>PC 1회</strong>(인시던트 탭) / <strong>모바일 1회</strong>(인시던트 탭)</td>
+                <td><strong>PC 0~1회</strong>(보표 시작점 고정 + 머리줄 버튼) / <strong>모바일 1회</strong>(머리줄 시트)</td>
+              </tr>
+              <tr>
+                <th scope="row">모바일 화면 전환 수 (흐름 a)</th>
+                <td><strong>3회</strong> (홈 → 작업 공간 → 평가 결과 → 복귀, 세그먼트 전환 별도)</td>
+                <td><strong>3회</strong> (홈 → 작업 공간 → 평가 결과 → 복귀, 패널 전환 탭 1회씩)</td>
+                <td><strong>3회</strong> (홈 → 작업 공간 → 평가 결과 → 복귀, 상세 확인은 하단 시트)</td>
+              </tr>
+              <tr>
+                <th scope="row">근거 확인 · 복습 이동</th>
+                <td><strong>근거 1회 · 복습 1회</strong> (시도 1 읽기 전용 타임라인에서 해당 사건 강조·초점, 닫으면 원래 개념 행으로 초점 복원 / 약점 행 <code>복습 과제 열기</code>)</td>
+                <td><strong>근거 1회 · 복습 1회</strong> (약점 역 카드에도 <code>근거 이동</code>과 <code>복습 환승</code>을 함께 제공, 시도 1 읽기 전용 분리 및 닫기 시 초점 복원)</td>
+                <td><strong>근거 1회 · 복습 1회</strong> (시도 1 읽기 전용 타임라인에서 해당 사건 강조·초점, 닫으면 원래 개념 행으로 초점 복원 / 약점 행 <code>복습 과제 열기</code>)</td>
+              </tr>
+              <tr>
+                <th scope="row">진행 중 시도 분리 · 입력 유지</th>
+                <td>진행 중 시도 2 기록·입력 초안을 시도 1 읽기 전용 이력과 분리. 모바일 세그먼트 전환 시 작성 중인 답·명령·메모 유지.</td>
+                <td>시도별(시도 2) 탭 입력 초안 보관. 멘토·터미널·인시던트·타임라인 탭 전환과 동일 탭 재클릭 시 입력 초안과 탭 초점 유지.</td>
+                <td>진행 중 시도 2 보표와 시도 1 읽기 전용 이력 분리. 시간축 방향(위로/아래로) 전환 시 선택 블록 위치와 입력 초안 유지.</td>
+              </tr>
+              <tr>
+                <th scope="row">접근성 위험 · 대비 실측 보정</th>
+                <td>원안 노랑 <code>#E0B400</code> 흰 바탕 1.96:1 → 채움 위 먹글자 <code>#1B1F23</code>(8.44:1) 및 흰 바탕 텍스트 <code>#856400</code>(5.50:1)로 보정. 미평가 <code>#575F69</code>(5.56:1) 보정. 키보드 함정 없음.</td>
+                <td>원안 코발트 <code>#3D7BFF</code> 카드 위 3.87:1 → 텍스트 <code>#76A7FF</code>(6.18:1)·노선 <code>#4E8BFF</code>(4.57:1) 보정. 밝은 오전 환경에서 어두운 배경 반사 위험과 다색 의존 주의 필요.</td>
+                <td>최고 수준 명도 대비(16.8:1~18.9:1)로 색약에 강하나, 작은 크기에서 빗금·점선 패턴 식별 저하와 위로 흐르는 시간축의 초기 낯섦 위험 존재(아래로 흐름 토글 비교 제공).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pros-cons-grid">
+          <article class="pc-card">
+            <h3>방향 A · 루트 보드</h3>
+            <p class="pc-intent"><strong>의도:</strong> 실내 암장의 등급표와 온사이트(H0)/베타(힌트) 기록 방식을 작업형 UI에 옮겨, 25분 집중 세션 동안 인시던트·멘토·터미널을 전환 없이 동시에 보게 한다.</p>
+            <ul class="pc-list">
+              <li><strong>장점:</strong> 오전 밝은 환경 가독성이 높고, PC 3단 분할로 가설과 터미널 출력을 한 화면에서 대조한다. 표/그리드 전환으로 Lab 목록 탐색이 빠르다.</li>
+              <li><strong>단점:</strong> 루트 태그 표현이 과해지면 운동·게임 앱처럼 보일 수 있어 연속 기록·점수 배지 같은 게임화 요소를 엄격히 금지해야 한다.</li>
+            </ul>
+          </article>
+
+          <article class="pc-card">
+            <h3>방향 B · 야간 노선도</h3>
+            <p class="pc-intent"><strong>의도:</strong> 장애 대응의 8단계를 철도 노선의 역과 환승(복습 과제)으로 구조화하고, 한 번에 한 패널만 넓게 열어 시각적 산만함을 줄인다.</p>
+            <ul class="pc-list">
+              <li><strong>장점:</strong> 진행 단계와 복습 환승 구조가 직관적이며, 좁은 화면(모바일·분할 창)에서도 단일 패널 탭 구조가 자연스럽게 유지된다.</li>
+              <li><strong>단점:</strong> 멘토 질문과 터미널 출력을 동시에 비교하기 어렵고(우측 1줄 요약만 고정), 밝은 출근길·아침 실내에서는 어두운 남색 표면의 시인성이 떨어질 수 있다.</li>
+            </ul>
+          </article>
+
+          <article class="pc-card">
+            <h3>방향 C · 세로 악보</h3>
+            <p class="pc-intent"><strong>의도:</strong> 시간축을 화면 정중앙에 두고 왼쪽 멘토·오른쪽 터미널을 대칭 배치해, 사고 흐름과 관측 명령의 인과관계를 한 장의 악보처럼 기록·검토한다.</p>
+            <ul class="pc-list">
+              <li><strong>장점:</strong> 멘토와 터미널이 축 양쪽에 고정되어 혼동 여지가 없고, 평가 결과에서 근거 블록으로 되짚어 가는 연결이 가장 직접적이다. 단색+패턴으로 색각 접근성이 가장 높다.</li>
+              <li><strong>단점:</strong> 위로 흐르는 시간축과 명령 팔레트 중심 탐색이 일반 웹 앱과 달라 초기 학습 비용이 있고, 터미널 긴 출력은 별도 상세 패널/시트를 열어야 읽힌다.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="recommendation-section" class="report-section report-section-alt" aria-labelledby="rec-heading">
+      <div class="report-inner">
+        <div class="rec-panel">
+          <div class="rec-header">
+            <h2 id="rec-heading" class="report-title">디자인 팀 추천안: 방향 A · 루트 보드</h2>
+            <span class="rec-badge">최종 선택은 사람 결정</span>
+          </div>
+          <p class="rec-lead">DevOps Gym의 핵심 사용 맥락(월·수·금 오전 08:00 밝은 환경, 25분 집중 세션, 가설 수립과 가상 터미널 관측의 반복 대조)을 기준으로 <strong>방향 A(루트 보드)</strong>를 1순위 추천안으로 제안합니다. 다만 최종 방향 선택과 토큰·컴포넌트 채택은 사람이 결정하며, 세 안을 임의로 섞지 않았습니다.</p>
+          <ol class="rec-reasons">
+            <li><strong>작업 중 문맥 전환 최소화:</strong> PC 3단 고정 분할에서 인시던트(접근 0회)·타임라인·멘토·터미널이 동시에 보여, 명령 출력과 멘토의 반증 질문을 탭 전환 없이 대조할 수 있습니다.</li>
+            <li><strong>오전 세션 환경과 대비 안정성:</strong> 밝은 콘크리트 회색 바탕(본문 대비 14.24:1~16.58:1)은 오전 실내·이동 환경에서 눈부심 없이 장시간 읽기 좋고, 터미널만 어두운 표면(12.89:1)으로 분리해 멘토 영역과의 구분이 즉각적입니다.</li>
+            <li><strong>평가 규칙과의 은유 정합성:</strong> H0 온사이트 / H2 베타 표기와 L0~L4 세로 등급 사다리(L3·L4 잠김 해칭)가 정답 비노출·독립 해결률·개념별 근거 원칙을 장식 없이 전달합니다.</li>
+          </ol>
+          <p class="rec-alt-note"><strong>다른 안이 더 적합한 경우:</strong> 모바일 중심 사용과 단일 작업 집중을 최우선으로 둔다면 <strong>방향 B(야간 노선도)</strong>를, 평가 근거와 시간순 인과 추적을 가장 중시하고 무채색 고대비 화면을 선호한다면 <strong>방향 C(세로 악보)</strong>를 선택하는 것이 합리적입니다.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="gallery-footer">
+    <div class="report-inner footer-row">
+      <span>DevOps Gym (가칭) · Issue #5 UI 시안 갤러리 (프로덕션 앱 코드 아님 · 외부 의존성 없음)</span>
+      <span>모든 데이터는 가상 예시(EX-01~EX-05)입니다.</span>
+    </div>
+  </footer>
+
+  <!-- Interactive Overlays Host (Hint Sheet / Impact AlertDialog / Supported Commands / Unrestorable / Review Preview / Command Palette) -->
+  <div id="overlay-root" class="overlay-root" hidden></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
