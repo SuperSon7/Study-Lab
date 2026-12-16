@@ -6,7 +6,7 @@ project: "Study Lab"
 orchestrator: orca
 
 # 켤 팀 (agent-kit/teams/ 폴더 이름)
-teams: [planning, dev]
+teams: [planning, design, dev]
 
 # Issue에 모드 라벨이 없을 때: delivery | portfolio
 default_mode: delivery

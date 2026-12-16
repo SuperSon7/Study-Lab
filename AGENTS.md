@@ -2,7 +2,7 @@
 
 ## Project
 Study Lab은 초기 저장소로, 아직 애플리케이션 코드나 패키지 매니페스트가 없다.
-기획과 개발 팀을 Orca로 운영한다. 루트의 agent-kit.yaml이 설정 원본이며
+기획, 디자인, 개발 팀을 Orca로 운영한다. 루트의 agent-kit.yaml이 설정 원본이며
 orca.yaml은 새 작업 공간에서 .agent-kit/scripts/worktree-setup.mjs를 실행한다.
 
 ## Commands
@@ -20,12 +20,13 @@ orca.yaml은 새 작업 공간에서 .agent-kit/scripts/worktree-setup.mjs를 �
 - 인증 상태, 로컬 캡처 및 사용량 기록은 커밋하지 않는다.
 
 ## Design
-현재 화면과 로컬 앱 주소가 없어 디자인 팀과 화면 캡처를 사용하지 않는다.
+디자인 팀은 화면 스펙을 작성하고 PC·모바일 시안을 제작해 비교한다.
+현재 실행할 앱과 로컬 앱 주소가 없어 앱 화면 캡처는 생략한다.
 
 <!-- agent-kit:begin v0.1.1 — 이 블록은 agent-kit sync가 관리한다. 직접 고치지 말고 프로젝트 규칙은 블록 밖에 쓴다. -->
 ## Agent team (agent-kit)
 
-켜진 팀: planning, dev · 오케스트레이터: orca · 기본 모드: delivery
+켜진 팀: planning, design, dev · 오케스트레이터: orca · 기본 모드: delivery
 팀 정의 `.agent-kit/teams/`, 역할 배치 `.agent-kit/config/agents.yaml`, 모델 등급 `.agent-kit/config/models.yaml`,
 상태·라벨 `.agent-kit/core/STATE.md`, 안전 `.agent-kit/core/SAFETY.md`, 인계 `.agent-kit/core/HANDOFF.md`.
 이 블록과 블록 밖 프로젝트 규칙이 충돌하면 블록 밖 규칙을 따른다.

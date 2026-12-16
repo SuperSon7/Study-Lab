@@ -4,6 +4,7 @@
   "orchestrator": "orca",
   "teams": [
     "planning",
+    "design",
     "dev"
   ],
   "default_mode": "delivery",
