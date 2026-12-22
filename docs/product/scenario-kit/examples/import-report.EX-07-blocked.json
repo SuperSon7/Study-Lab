@@ -1,0 +1,81 @@
+{
+  "schema_version": "import-report/0.1",
+  "report_id": "IR-0002",
+  "created_on": "2026-12-22",
+  "package": {
+    "scenario_id": "EX-07",
+    "version_assigned": 2,
+    "base_version": 1
+  },
+  "result": "pending_review",
+  "stages": [
+    {
+      "stage": 1,
+      "name": "수신 제한",
+      "status": "pass"
+    },
+    {
+      "stage": 2,
+      "name": "파싱",
+      "status": "pass"
+    },
+    {
+      "stage": 3,
+      "name": "스키마 버전",
+      "status": "pass"
+    },
+    {
+      "stage": 4,
+      "name": "구조",
+      "status": "pass"
+    },
+    {
+      "stage": 5,
+      "name": "안전성",
+      "status": "warning"
+    },
+    {
+      "stage": 6,
+      "name": "의미 일관성",
+      "status": "warning"
+    },
+    {
+      "stage": 7,
+      "name": "중복·버전",
+      "status": "pass"
+    },
+    {
+      "stage": 8,
+      "name": "상태 결정",
+      "status": "pending_review"
+    }
+  ],
+  "missing": [],
+  "issues": [
+    {
+      "code": "SENSITIVE_EMAIL_LIKE",
+      "path": "/scenario/title",
+      "severity": "warning",
+      "message": "실제 이메일처럼 보이는 값이 있습니다. 값은 이 보고서에 싣지 않습니다."
+    },
+    {
+      "code": "ANSWER_LEAK_SUSPECTED",
+      "path": "/public/incident/symptoms/0",
+      "severity": "warning",
+      "message": "공개 문장에 정답 원인과 겹치는 낱말이 있습니다. 값은 이 보고서에 싣지 않습니다."
+    }
+  ],
+  "answer_safety": "이 보고서는 어떤 필드 값도 인용하지 않습니다. 시나리오 ID, JSON 경로, 오류 코드, 규칙 문장만 담습니다.",
+  "external_share": {
+    "original_package": "blocked",
+    "reason_codes": [
+      "SENSITIVE_EMAIL_LIKE",
+      "ANSWER_LEAK_SUSPECTED"
+    ],
+    "note": "원본 패키지를 외부 GPT에 첨부하지 마십시오. Study Lab의 '전달용 사본 만들기'로 경고 경로의 값을 지우고 다시 검사한 뒤, 사용자가 직접 확인해야 사본을 내려받을 수 있습니다."
+  },
+  "approval_blocked_by": [
+    "SENSITIVE_EMAIL_LIKE",
+    "ANSWER_LEAK_SUSPECTED"
+  ]
+}
