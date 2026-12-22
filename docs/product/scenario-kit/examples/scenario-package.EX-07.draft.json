@@ -1,0 +1,18 @@
+{
+  "schema_version": "scenario-package/0.1",
+  "scenario": {
+    "id": "EX-07",
+    "title": "인증서 갱신 실패 경보",
+    "concepts": ["관측 대상 선택", "반증 관측 설계"]
+  },
+  "provenance": {
+    "source_kind": "external_gpt",
+    "source_label": "기존 정기 훈련 문제 (가상 예시)"
+  },
+  "public": {
+    "incident": {
+      "symptoms": ["가상 도메인 shop.example의 인증서 갱신 작업이 이틀 연속 실패했다."],
+      "impact": "아직 만료 전이다. 만료까지 6일 남았다."
+    }
+  }
+}

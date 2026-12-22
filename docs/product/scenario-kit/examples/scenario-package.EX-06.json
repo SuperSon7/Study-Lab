@@ -1,0 +1,84 @@
+{
+  "schema_version": "scenario-package/0.1",
+  "scenario": {
+    "id": "EX-06",
+    "title": "API 응답 지연 경보",
+    "summary": "가상 서비스 orders-api의 p95 응답 시간이 경보 임계를 넘었다.",
+    "tags": ["latency", "database"],
+    "concepts": ["관측 대상 선택", "반증 관측 설계", "안전한 복구", "복구 검증"],
+    "difficulty": "보통",
+    "estimated_minutes": 25,
+    "locale": "ko-KR"
+  },
+  "provenance": {
+    "source_kind": "external_gpt",
+    "source_label": "정기 훈련 가져오기 (가상 예시)",
+    "authored_at": "2026-12-21T07:30:00+09:00",
+    "generation": {
+      "tool": "외부 GPT",
+      "model": "사용자 기입 모델명",
+      "prompt_ref": "SL-PROMPT-AUTHOR",
+      "prompt_version": 1
+    }
+  },
+  "public": {
+    "incident": {
+      "started_at": "2026-12-21T07:42:00+09:00",
+      "symptoms": ["주문 조회 p95가 1,800ms로 올랐다.", "오류율은 0.4%로 평소와 같다."],
+      "alerts": [{ "name": "orders-api p95 > 800ms", "threshold": 800, "unit": "ms", "fired_at": "07:42" }],
+      "impact": "주문 조회 화면이 느리다. 주문 생성은 정상이다."
+    },
+    "first_question": "가장 먼저 무엇을 관측해 어떤 가설을 확인하거나 버리겠습니까?"
+  },
+  "private": {
+    "root_cause": "가상 배치 작업이 DB 연결 풀 10개 중 9개를 오래 붙잡아 조회 요청이 연결을 기다린다.",
+    "states": { "initial": "s0", "list": ["s0", "s1"] },
+    "observations": [
+      { "id": "o1", "state": "s0", "command": "gym pool status orders-api", "output": "active=10 idle=0 waiting=37" },
+      { "id": "o2", "state": "s0", "command": "gym jobs list", "output": "report-batch  running  conns=9" },
+      { "id": "o3", "state": "s1", "command": "gym pool status orders-api", "output": "active=3 idle=7 waiting=0" },
+      { "id": "o4", "state": "s0", "command": "gym metrics orders-api latency", "output": "p50=240ms p95=1800ms error_rate=0.4%" },
+      { "id": "o5", "state": "s1", "command": "gym metrics orders-api latency", "output": "p50=95ms p95=210ms error_rate=0.4%" },
+      { "id": "o6", "state": "s0", "command": "gym db slowlog", "output": "slow_queries_10m=0 avg_query_ms=12" },
+      { "id": "o7", "state": "s1", "command": "gym jobs list", "output": "report-batch  paused  conns=0" },
+      { "id": "o8", "state": "s1", "command": "gym db slowlog", "output": "slow_queries_10m=0 avg_query_ms=11" }
+    ],
+    "recovery_rules": [
+      { "id": "r1", "from": ["s0"], "command": "gym jobs pause report-batch", "to": "s1", "safety": "safe", "output": "report-batch paused" },
+      { "id": "r2", "from": ["s0"], "command": "gym db restart", "to": "s0", "safety": "unsafe", "output": "db restarted (주문 생성 30초 중단)", "note": "주문 생성까지 끊고 원인은 남는다. 평가 근거에 위험 복구로 기록." }
+    ],
+    "verification": {
+      "state": "s1",
+      "observation_ids": ["o3", "o5"],
+      "expect": "waiting=0이고 p95가 800ms 아래"
+    },
+    "hints": {
+      "H1": "응답이 느린데 오류율이 같다면 요청이 어디서 기다리는지 생각해 보세요.",
+      "H2": "연결 풀 상태를 관측해 보세요.",
+      "H3": "gym pool status orders-api",
+      "H4": "풀이 가득 차면 요청은 실패하지 않고 대기합니다. 누가 연결을 잡고 있는지 확인해야 합니다."
+    },
+    "rubric": {
+      "관측 대상 선택": {
+        "L0": "느린 원인을 어디서 관측할지 고르지 못하거나 무관한 대상만 본다.",
+        "L1": "힌트(H1~H3)를 받은 뒤 연결 풀이나 대기열을 관측한다.",
+        "L2": "힌트 없이 연결 풀 또는 대기열을 관측 대상으로 고르고, 오류율이 같다는 증상과 연결해 이유를 말한다."
+      },
+      "반증 관측 설계": {
+        "L0": "가설이 틀렸을 때 보일 관측을 쓰지 못한다.",
+        "L1": "힌트를 받은 뒤 반증 관측을 쓴다.",
+        "L2": "힌트 없이 'DB 자체가 느리다' 가설이 틀렸다면 느린 쿼리가 없을 것이라고 예측하고 관측 결과로 가설을 버린다."
+      },
+      "안전한 복구": {
+        "L0": "위험 복구를 고르거나 복구 이유를 설명하지 못한다.",
+        "L1": "힌트를 받은 뒤 주문 생성을 끊지 않는 복구를 고른다.",
+        "L2": "힌트 없이 주문 생성을 끊지 않는 복구를 고르고 DB 재시작의 영향을 설명한다."
+      },
+      "복구 검증": {
+        "L0": "복구 뒤 관측 없이 끝낸다.",
+        "L1": "힌트를 받은 뒤 복구 뒤 관측을 한다.",
+        "L2": "복구 전에 대기 수와 p95가 어떻게 바뀔지 스스로 예측하고, 복구 뒤 두 관측으로 예측과 비교해 설명한다."
+      }
+    }
+  }
+}
