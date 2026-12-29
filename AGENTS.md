@@ -1,7 +1,7 @@
 # Study Lab
 
 ## Project
-Study Lab은 초기 저장소로, 아직 애플리케이션 코드나 패키지 매니페스트가 없다.
+Study Lab은 GPT 문제를 수동으로 가져와 서술형 또는 가상 터미널로 푸는 로컬 Node.js 앱이다.
 기획, 디자인, 개발 팀을 Orca로 운영한다. 루트의 agent-kit.yaml이 설정 원본이며
 orca.yaml은 새 작업 공간에서 .agent-kit/scripts/worktree-setup.mjs를 실행한다.
 
@@ -12,7 +12,9 @@ orca.yaml은 새 작업 공간에서 .agent-kit/scripts/worktree-setup.mjs를 �
 - 설정 변경 후 동기화 — `node "$env:USERPROFILE\wkspaces\agent-kit\bin\agent-kit.mjs" sync .`
 - 키트 점검 — `node "$env:USERPROFILE\wkspaces\agent-kit\bin\agent-kit.mjs" doctor .`
 - 다른 컴퓨터에서는 위 두 명령의 CLI 경로를 해당 컴퓨터의 agent-kit 경로로 바꾼다.
-- 앱 실행, 테스트, 린트, 빌드 명령은 아직 정의되지 않았다.
+- 앱 실행 — `node lab/server.mjs` 후 http://127.0.0.1:8787/ 접속. Windows에서는 `Study Lab.cmd`로도 실행할 수 있다.
+- 앱 검증 — `node --test lab/test.mjs` 및 `node --check lab/app.js`. 별도 빌드와 린트는 없다.
+- 문제와 기록은 사용자 홈의 `.study-lab/library.json`에 평문으로 저장한다. 실제 비밀 값은 입력하지 않는다.
 
 ## Boundaries
 - 기본 브랜치는 master다. 변경은 별도 브랜치에서 진행하고 PR로 검토한다.
